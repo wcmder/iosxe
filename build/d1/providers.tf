@@ -1,9 +1,9 @@
 # provider blocks
 
 provider "iosxe" {
-  username = "admin"
+  username = "developer"
   password = "C1sco12345"
-  url      = "https://devnetsandboxiosxe.cisco.com"
+  url      = "https://10.10.20.48"
 }
 
 

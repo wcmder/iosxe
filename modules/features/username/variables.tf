@@ -15,18 +15,20 @@ variable "description" {
 
 variable "password_encryption" {
   type    = string
-  default = "7"
+  default = "0"
 }
 
 variable "password" {
-  type = string
+  type    = string
+  default = null
 }
 
 variable "secret_encryption" {
   type    = string
-  default = "8"
+  default = "0"
 }
 
 variable "secret" {
-  type = string
+  type    = string
+  default = null
 }

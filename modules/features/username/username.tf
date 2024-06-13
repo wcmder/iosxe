@@ -9,12 +9,12 @@ terraform {
   }
 }
 
-resource "iosxe_username" "example" {
-  name                = var.name
-  privilege           = var.privilege
-  description         = var.description
-  password_encryption = var.password_encryption
-  password            = var.password
-  secret_encryption   = var.secret_encryption
-  secret              = var.secret
+resource "iosxe_username" "username" {
+  name              = var.name
+  privilege         = var.privilege
+  description       = var.description
+  secret_encryption = var.secret_encryption
+  secret            = var.secret
+  #password_encryption = var.password_encryption
+  #password            = var.password
 }

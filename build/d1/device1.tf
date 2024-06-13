@@ -1,9 +1,9 @@
-
+# cli command for troubleshooting - monitor log profile restconf internal
 
 module "wder" {
   source    = "../../modules/features/username"
   name      = "wder"
-  password  = "test123"
-  secret    = "test1234"
+  secret    = "test123"
   privilege = 15
 }
+
