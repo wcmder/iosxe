@@ -18,3 +18,7 @@ resource "iosxe_username" "username" {
   #password_encryption = var.password_encryption
   #password            = var.password
 }
+
+output "id" {
+  value = iosxe_username.username.id
+}
