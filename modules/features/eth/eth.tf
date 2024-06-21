@@ -11,8 +11,8 @@ terraform {
 
 resource "iosxe_interface_ethernet" "eth" {
   for_each        = var.eth
-  type            = each.value.type
-  name            = each.value.name
+  type            = regex("(\\D+)(\\d.*)", each.key)[0]
+  name            = regex("(\\D+)(\\d.*)", each.key)[1]
   description     = each.value.description
   bandwidth       = each.value.bandwidth
   shutdown        = each.value.shutdown

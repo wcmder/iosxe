@@ -3,23 +3,26 @@
 module "wder" {
   source            = "../../modules/features/username"
   name              = "wder"
-  secret            = "$14$FMQD$laPJm4.svoLOYU$GtHeW3P1PWjCdxlBY5fCFSHaF8vmMVWfMLcX3NyIpWU"
+  secret            = "$14$FMQD$laPJm4.svoLOYU$GtHeW3P1PWjCdxlBY5fCFSHaF8vmMVWfMLcX3NyIpWU" # test123
   privilege         = 15
   secret_encryption = "9"
 }
 
-module "vrf_10" {
+module "vrf" {
   source = "../../modules/features/vrf"
-  rd     = "1:1"
-  name   = "vrf_10"
+  vrf = {
+    vrf_10 : {
+      rd               = "1:1"
+      addr_family_ipv4 = true
+      addr_family_ipv6 = true
+    }
+  }
 }
 
 module "eth" {
   source = "../../modules/features/eth"
   eth = {
-    eth2 : {
-      type           = "GigabitEthernet"
-      name           = "2"
+    GigabitEthernet2 : {
       shutdown       = false
       description    = "TEST PORT"
       ipv4_addr      = "10.255.0.1"
@@ -38,8 +41,4 @@ module "cdp" {
 
 module "service" {
   source = "../../modules/features/service"
-}
-
-output "test" {
-  value = module.eth.name_id
 }

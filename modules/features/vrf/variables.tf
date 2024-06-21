@@ -1,107 +1,50 @@
 
+variable "vrf" {
+  type = map(object({
+    description      = optional(string)
+    rd               = optional(string)
+    addr_family_ipv4 = optional(bool)
+    addr_family_ipv6 = optional(bool)
+    vpn_id           = optional(string)
 
-variable "name" {
-  type = string
-}
+    rt_import = optional(list(object({
+      value     = string
+      stitching = optional(bool)
+    })))
+    rt_export = optional(list(object({
+      value     = string
+      stitching = optional(bool)
+    })))
 
+    ipv4_rt_import = optional(list(object({
+      value = string
+    })))
+    ipv4_rt_export = optional(list(object({
+      value = string
+    })))
+    ipv4_rt_import_stitching = optional(list(object({
+      value     = string
+      stitching = optional(bool)
+    })))
+    ipv4_rt_export_stitching = optional(list(object({
+      value     = string
+      stitching = optional(bool)
+    })))
 
-variable "description" {
-  type    = string
-  default = null
-}
+    ipv6_rt_import = optional(list(object({
+      value = string
+    })))
+    ipv6_rt_export = optional(list(object({
+      value = string
+    })))
+    ipv6_rt_import_stitching = optional(list(object({
+      value     = string
+      stitching = optional(bool)
+    })))
+    ipv6_rt_export_stitching = optional(list(object({
+      value     = string
+      stitching = optional(bool)
+    })))
 
-variable "rd" {
-  type    = string
-  default = null
-}
-
-variable "addr_family_ipv4" {
-  type    = bool
-  default = true
-}
-
-variable "addr_family_ipv6" {
-  type    = bool
-  default = true
-}
-
-variable "vpn_id" {
-  type    = string
-  default = null
-}
-
-variable "rt_import" {
-  type = list(object({
-    value     = string
-    stitching = optional(bool)
   }))
-  default = null
-}
-
-variable "rt_export" {
-  type = list(object({
-    value     = string
-    stitching = optional(bool)
-  }))
-  default = null
-}
-
-variable "ipv4_rt_import" {
-  type = list(object({
-    value = string
-  }))
-  default = null
-}
-
-variable "ipv4_rt_export" {
-  type = list(object({
-    value = string
-  }))
-  default = null
-}
-
-variable "ipv4_rt_import_stitching" {
-  type = list(object({
-    value     = string
-    stitching = optional(bool)
-  }))
-  default = null
-}
-
-variable "ipv4_rt_export_stitching" {
-  type = list(object({
-    value     = string
-    stitching = optional(bool)
-  }))
-  default = null
-}
-
-variable "ipv6_rt_import" {
-  type = list(object({
-    value = string
-  }))
-  default = null
-}
-
-variable "ipv6_rt_export" {
-  type = list(object({
-    value = string
-  }))
-  default = null
-}
-
-variable "ipv6_rt_import_stitching" {
-  type = list(object({
-    value     = string
-    stitching = optional(bool)
-  }))
-  default = null
-}
-
-variable "ipv6_rt_export_stitching" {
-  type = list(object({
-    value     = string
-    stitching = optional(bool)
-  }))
-  default = null
 }
