@@ -14,13 +14,22 @@ module "vrf_10" {
   name   = "vrf_10"
 }
 
-module "eth2" {
-  source         = "../../modules/features/eth"
-  type           = "GigabitEthernet"
-  name           = "2"
-  description    = "TEST PORT"
-  ipv4_addr      = "10.255.0.1"
-  ipv4_addr_mask = "255.255.255.0"
+module "eth" {
+  source = "../../modules/features/eth"
+  eth = {
+    eth2 : {
+      type           = "GigabitEthernet"
+      name           = "2"
+      shutdown       = false
+      description    = "TEST PORT"
+      ipv4_addr      = "10.255.0.1"
+      ipv4_addr_mask = "255.255.255.0"
+      helper_addresses = [{
+        address = "1.1.1.1"
+        global  = true
+      }]
+    }
+  }
 }
 
 module "cdp" {
@@ -29,4 +38,8 @@ module "cdp" {
 
 module "service" {
   source = "../../modules/features/service"
+}
+
+output "test" {
+  value = module.eth.name_id
 }
