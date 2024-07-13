@@ -13,16 +13,13 @@ module "system" {
   hostname = "8kv1"
 }
 
-
 module "cdp" {
   source = "../../modules/features/system/cdp"
 }
 
-
 module "service" {
   source = "../../modules/features/system/service"
 }
-
 
 module "vrf" {
   source = "../../modules/features/routing/vrf"
@@ -68,7 +65,6 @@ module "lo" {
   depends_on = [module.vrf]
 }
 
-
 module "tun" {
   source = "../../modules/features/interface/tun"
   tun = {
@@ -85,7 +81,6 @@ module "tun" {
   }
   depends_on = [module.vrf]
 }
-
 
 module "static_rt_vrf" {
   source = "../../modules/features/routing/static_rt_vrf"
@@ -107,12 +102,10 @@ module "static_rt_vrf" {
   depends_on = [module.vrf]
 }
 
-
 module "bgp" {
   source = "../../modules/features/protocol/bgp/bgp"
   asn    = "65001"
 }
-
 
 module "addrf_ipv4" {
   source = "../../modules/features/protocol/bgp/addrf_ipv4"
@@ -124,7 +117,6 @@ module "addrf_ipv4" {
     }
   ]
 }
-
 
 module "addrf_ipv4_vrf" {
   source = "../../modules/features/protocol/bgp/addrf_ipv4_vrf"
@@ -149,8 +141,11 @@ module "addrf_ipv4_vrf" {
       ]
     }
   ]
+  depends_on = [
+    module.vrf,
+    module.bgp
+  ]
 }
-
 
 module "bgp_neig" {
   source = "../../modules/features/protocol/bgp/bgp_neig"
@@ -162,16 +157,48 @@ module "bgp_neig" {
       remote_as   = "65002"
     }
   }
+  depends_on = [module.bgp]
 }
 
-module "addrf_ipv4_neig" {
-  source = "../../modules/features/protocol/bgp/addrf_ipv4_neig"
+module "addrf_ipv4u_neig" {
+  source = "../../modules/features/protocol/bgp/addrf_ipv4u_neig"
   neig = {
     1 : {
       asn                  = "65001"
       ip                   = "10.0.0.2"
       delete_mode          = "attributes"
+      activate             = true
       soft_reconfiguration = "inbound"
     }
   }
+  depends_on = [module.bgp]
+}
+
+module "addrf_ipv4u_vrf_neig" {
+  source = "../../modules/features/protocol/bgp/addrf_ipv4u_vrf_neig"
+  neig = {
+    vrf_1 : {
+      asn                  = "65001"
+      ip                   = "10.1.0.2"
+      delete_mode          = "attributes"
+      remote_as            = "65002"
+      activate             = true
+      soft_reconfiguration = "inbound"
+    }
+    vrf_2 : {
+      asn                  = "65001"
+      ip                   = "10.2.0.2"
+      delete_mode          = "attributes"
+      remote_as            = "65002"
+      activate             = true
+      soft_reconfiguration = "inbound"
+    }
+  }
+  depends_on = [
+    module.bgp,
+    module.bgp
+  ]
+}
+
+resource "iosxe_save_config" "wr_mem" {
 }
