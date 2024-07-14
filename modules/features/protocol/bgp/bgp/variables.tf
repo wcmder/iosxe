@@ -11,7 +11,7 @@ variable "default_ipv4_unicast" {
 
 variable "delete_mode" {
   type    = string
-  default = "attributes"
+  default = "all"
 }
 
 variable "log_neighbor_changes" {

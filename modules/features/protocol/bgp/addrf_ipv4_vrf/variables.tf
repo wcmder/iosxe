@@ -11,7 +11,7 @@ variable "af_name" {
 
 variable "delete_mode" {
   type    = string
-  default = "attributes"
+  default = "all"
 }
 
 variable "vrfs" {

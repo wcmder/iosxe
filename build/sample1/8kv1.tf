@@ -44,7 +44,7 @@ module "eth" {
       shutdown       = false
       description    = "VRF1 BGP NEIGHBOR"
       ipv4_addr      = "10.1.0.1"
-      ipv4_addr_mask = "255.255.255.254"
+      ipv4_addr_mask = "255.255.255.252"
       vrf_forwarding = "vrf_1"
     }
   }
@@ -68,18 +68,26 @@ module "lo" {
 module "tun" {
   source = "../../modules/features/interface/tun"
   tun = {
-    1 : {
+    2 : {
       shutdown               = false
       description            = "VRF2 TUNNEL"
       ipv4_addr              = "10.2.0.1"
-      ipv4_addr_mask         = "255.255.255.254"
+      ipv4_addr_mask         = "255.255.255.252"
       tunnel_dest_ipv4       = "10.1.0.2"
       tunnel_src             = "GigabitEthernet2"
-      tunnel_mode_ipsec_ipv4 = true
+      tunnel_mode_ipsec_ipv4 = false
       vrf_forwarding         = "vrf_2"
     }
   }
   depends_on = [module.vrf]
+}
+
+resource "iosxe_cli" "tunnel_vrf" {
+  cli        = <<-EOT
+  interface Tunnel2
+  tunnel vrf vrf_1
+  EOT
+  depends_on = [module.tun]
 }
 
 module "static_rt_vrf" {
@@ -103,8 +111,21 @@ module "static_rt_vrf" {
 }
 
 module "bgp" {
-  source = "../../modules/features/protocol/bgp/bgp"
-  asn    = "65001"
+  source     = "../../modules/features/protocol/bgp/bgp"
+  asn        = "65001"
+  depends_on = [module.vrf]
+}
+
+module "bgp_neig" {
+  source = "../../modules/features/protocol/bgp/bgp_neig"
+  neig = {
+    1 : {
+      asn       = "65001"
+      ip        = "10.0.0.2"
+      remote_as = "65002"
+    }
+  }
+  depends_on = [module.bgp]
 }
 
 module "addrf_ipv4" {
@@ -116,6 +137,20 @@ module "addrf_ipv4" {
       ipv4_mask    = "255.255.0.0"
     }
   ]
+  depends_on = [module.bgp_neig]
+}
+
+module "addrf_ipv4u_neig" {
+  source = "../../modules/features/protocol/bgp/addrf_ipv4u_neig"
+  neig = {
+    1 : {
+      asn                  = "65001"
+      ip                   = "10.0.0.2"
+      activate             = true
+      soft_reconfiguration = "inbound"
+    }
+  }
+  depends_on = [module.addrf_ipv4]
 }
 
 module "addrf_ipv4_vrf" {
@@ -141,36 +176,6 @@ module "addrf_ipv4_vrf" {
       ]
     }
   ]
-  depends_on = [
-    module.vrf,
-    module.bgp
-  ]
-}
-
-module "bgp_neig" {
-  source = "../../modules/features/protocol/bgp/bgp_neig"
-  neig = {
-    1 : {
-      asn         = "65001"
-      ip          = "10.0.0.2"
-      delete_mode = "attributes"
-      remote_as   = "65002"
-    }
-  }
-  depends_on = [module.bgp]
-}
-
-module "addrf_ipv4u_neig" {
-  source = "../../modules/features/protocol/bgp/addrf_ipv4u_neig"
-  neig = {
-    1 : {
-      asn                  = "65001"
-      ip                   = "10.0.0.2"
-      delete_mode          = "attributes"
-      activate             = true
-      soft_reconfiguration = "inbound"
-    }
-  }
   depends_on = [module.bgp]
 }
 
@@ -180,7 +185,6 @@ module "addrf_ipv4u_vrf_neig" {
     vrf_1 : {
       asn                  = "65001"
       ip                   = "10.1.0.2"
-      delete_mode          = "attributes"
       remote_as            = "65002"
       activate             = true
       soft_reconfiguration = "inbound"
@@ -188,17 +192,15 @@ module "addrf_ipv4u_vrf_neig" {
     vrf_2 : {
       asn                  = "65001"
       ip                   = "10.2.0.2"
-      delete_mode          = "attributes"
       remote_as            = "65002"
       activate             = true
       soft_reconfiguration = "inbound"
     }
   }
-  depends_on = [
-    module.bgp,
-    module.bgp
-  ]
+  depends_on = [module.addrf_ipv4_vrf]
 }
 
+
 resource "iosxe_save_config" "wr_mem" {
+  save = false
 }
