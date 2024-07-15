@@ -54,7 +54,7 @@ module "ikev2_proposal" {
   }
 }
 
-# ikev2 policies
+# ikev2 policies - match local to a proposal
 module "ikev2_policy" {
   source = "../../modules/features/crypto/ikev2_policy"
   policies = {
@@ -71,7 +71,7 @@ module "ikev2_policy" {
   depends_on = [module.ikev2_proposal]
 }
 
-# ikev2 keyrings - all to match remote info
+# ikev2 keyrings - match remote id - ip, fqdn
 module "ikev2_keyring" {
   source = "../../modules/features/crypto/ikev2_keyring"
   keyrings = {
@@ -89,7 +89,7 @@ module "ikev2_keyring" {
   }
 }
 
-# ikev2 profile
+# ikev2 profile - set local id and match remote id - ip, fqdn
 module "ikev2_profile" {
   source = "../../modules/features/crypto/ikev2_profile"
   profiles = {
@@ -176,7 +176,6 @@ module "tun" {
       ipv4_addr_mask                  = "255.255.255.252"
       tunnel_dest_ipv4                = "10.1.0.1"
       tunnel_src                      = "GigabitEthernet2"
-      tunnel_mode_ipsec_ipv4          = true
       tunnel_protection_ipsec_profile = "ipsec_profile"
       vrf_forwarding                  = "vrf_2"
     }
