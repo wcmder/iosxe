@@ -37,6 +37,107 @@ module "vrf" {
   }
 }
 
+# ikev2 timers
+module "ikev2" {
+  source = "../../modules/features/crypto/ikev2"
+}
+
+# ikev2 proposal
+module "ikev2_proposal" {
+  source = "../../modules/features/crypto/ikev2_proposal"
+  proposals = {
+    ikev2_proposal : {
+      encryption_aes_gcm_256 = true
+      group_twenty           = true
+      prf_sha256             = true
+    }
+  }
+}
+
+# ikev2 policies
+module "ikev2_policy" {
+  source = "../../modules/features/crypto/ikev2_policy"
+  policies = {
+    ikev2_policy : {
+      match_addr_local_ips = ["10.1.0.1"]
+      match_fvrf           = "vrf_1"
+      proposals = [
+        {
+          proposals = "ikev2_proposal"
+        }
+      ]
+    }
+  }
+  depends_on = [module.ikev2_proposal]
+}
+
+# ikev2 keyrings - all to match remote info
+module "ikev2_keyring" {
+  source = "../../modules/features/crypto/ikev2_keyring"
+  keyrings = {
+    ikev2_keys : {
+      peers = [
+        {
+          name                      = "8kv2"
+          ipv4_address              = "10.1.0.2"
+          ipv4_mask                 = "255.255.255.255"
+          pre_shared_key            = "cisco123"
+          pre_shared_key_encryption = "0"
+        }
+      ]
+    }
+  }
+}
+
+# ikev2 profile
+module "ikev2_profile" {
+  source = "../../modules/features/crypto/ikev2_profile"
+  profiles = {
+    ikev2_profile : {
+      delete_mode           = "all"
+      auth_local_pre_share  = true
+      auth_remote_pre_share = true
+      keyring_local         = "ikev2_keys"
+      match_addr_local_ip   = "10.1.0.1"
+      match_fvrf            = "vrf_1"
+      match_id_remote_ipv4_ips = [
+        {
+          address = "10.1.0.2"
+          mask    = "255.255.255.255"
+        }
+      ]
+    }
+  }
+  depends_on = [module.ikev2_keyring]
+}
+
+# ipsec ts
+module "ipsec_ts" {
+  source = "../../modules/features/crypto/ipsec_ts"
+  tsets = {
+    ipsec_ts : {
+      mode_tunnel = true
+      esp         = "esp-aes"
+      esp_hmac    = "esp-sha256-hmac"
+    }
+  }
+}
+
+# ipsec prfoile
+module "ipsec_profile" {
+  source = "../../modules/features/crypto/ipsec_profile"
+  profiles = {
+    ipsec_profile : {
+      ipsec_ts_set  = ["ipsec_ts"]
+      ikev2_profile = "ikev2_profile"
+    }
+  }
+  depends_on = [
+    module.ipsec_ts,
+    module.ikev2_profile
+  ]
+}
+
 module "eth" {
   source = "../../modules/features/interface/eth"
   eth = {
@@ -69,14 +170,15 @@ module "tun" {
   source = "../../modules/features/interface/tun"
   tun = {
     2 : {
-      shutdown               = false
-      description            = "VRF2 TUNNEL"
-      ipv4_addr              = "10.2.0.1"
-      ipv4_addr_mask         = "255.255.255.252"
-      tunnel_dest_ipv4       = "10.1.0.2"
-      tunnel_src             = "GigabitEthernet2"
-      tunnel_mode_ipsec_ipv4 = false
-      vrf_forwarding         = "vrf_2"
+      shutdown                        = false
+      description                     = "VRF2 TUNNEL"
+      ipv4_addr                       = "10.2.0.1"
+      ipv4_addr_mask                  = "255.255.255.252"
+      tunnel_dest_ipv4                = "10.1.0.2"
+      tunnel_src                      = "GigabitEthernet2"
+      tunnel_mode_ipsec_ipv4          = true
+      tunnel_protection_ipsec_profile = "ipsec_profile"
+      vrf_forwarding                  = "vrf_2"
     }
   }
   depends_on = [module.vrf]
@@ -167,7 +269,8 @@ module "addrf_ipv4_vrf" {
       ]
     },
     {
-      name = "vrf_2"
+      name                                = "vrf_2"
+      ipv4_unicast_redistribute_connected = true
       ipv4_unicast_aggregate_addresses = [
         {
           ipv4_address = "10.2.0.0"
