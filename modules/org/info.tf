@@ -2,7 +2,7 @@ locals {
   org = {
 
     c8kv1 = {
-      hostname = "c8kv1"
+      hostname = "c8kv1.local"
       asn      = "65001"
       g2 = {
         vrf  = "vrf_1"
@@ -25,7 +25,7 @@ locals {
     }
 
     c8kv2 = {
-      hostname = "c8kv2"
+      hostname = "c8kv2.local"
       asn      = "65002"
       g2 = {
         vrf  = "vrf_1"

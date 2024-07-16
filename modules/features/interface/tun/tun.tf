@@ -64,3 +64,9 @@ output "name_id" {
     { for e in iosxe_interface_tunnel.tun : replace(split("/", e.id)[2], "=", "") => e.id }
   )
 }
+
+output "name_ip_mask" {
+  value = tomap(
+    { for e in iosxe_interface_tunnel.tun : replace(split("/", e.id)[2], "=", "") => [e.ipv4_address, e.ipv4_address_mask] }
+  )
+}
