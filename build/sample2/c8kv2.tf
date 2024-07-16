@@ -1,5 +1,9 @@
 # cli command for troubleshooting - monitor log profile restconf internal
 
+module "info" {
+  source = "../../modules/org/"
+}
+
 module "wder" {
   source            = "../../modules/features/aaa/username"
   name              = "wder"
@@ -10,7 +14,7 @@ module "wder" {
 
 module "system" {
   source   = "../../modules/features/system/system"
-  hostname = "8kv2"
+  hostname = module.info.org.c8kv2.hostname
 }
 
 module "cdp" {
@@ -59,8 +63,8 @@ module "ikev2_policy" {
   source = "../../modules/features/crypto/ikev2_policy"
   policies = {
     ikev2_policy : {
-      match_addr_local_ips = ["10.1.0.2"]
-      match_fvrf           = "vrf_1"
+      match_addr_local_ips = [module.info.org.c8kv2.g2.ip]
+      match_fvrf           = module.info.org.c8kv2.g2.vrf
       proposals = [
         {
           proposals = "ikev2_proposal"
@@ -78,9 +82,9 @@ module "ikev2_keyring" {
     ikev2_keys : {
       peers = [
         {
-          name                      = "8kv1"
-          ipv4_address              = "10.1.0.1"
-          ipv4_mask                 = "255.255.255.255"
+          name                      = module.info.org.c8kv1.hostname
+          ipv4_address              = module.info.org.c8kv1.g2.ip
+          ipv4_mask                 = module.info.org.c8kv1.g2.mask
           pre_shared_key            = "cisco123"
           pre_shared_key_encryption = "0"
         }
@@ -98,12 +102,12 @@ module "ikev2_profile" {
       auth_local_pre_share  = true
       auth_remote_pre_share = true
       keyring_local         = "ikev2_keys"
-      match_addr_local_ip   = "10.1.0.2"
-      match_fvrf            = "vrf_1"
+      match_addr_local_ip   = module.info.org.c8kv2.g2.ip
+      match_fvrf            = module.info.org.c8kv2.g2.vrf
       match_id_remote_ipv4_ips = [
         {
-          address = "10.1.0.1"
-          mask    = "255.255.255.255"
+          address = module.info.org.c8kv1.g2.ip
+          mask    = module.info.org.c8kv1.g2.mask
         }
       ]
     }
@@ -144,9 +148,9 @@ module "eth" {
     GigabitEthernet2 : {
       shutdown       = false
       description    = "VRF1 BGP NEIGHBOR"
-      ipv4_addr      = "10.1.0.2"
-      ipv4_addr_mask = "255.255.255.252"
-      vrf_forwarding = "vrf_1"
+      vrf_forwarding = module.info.org.c8kv2.g2.vrf
+      ipv4_addr      = module.info.org.c8kv2.g2.ip
+      ipv4_addr_mask = module.info.org.c8kv2.g2.mask
     }
   }
   depends_on = [module.vrf]
@@ -158,9 +162,9 @@ module "lo" {
     2 : {
       shutdown       = false
       description    = "VRF2 LOOPBACK"
-      ipv4_addr      = "10.2.2.1"
-      ipv4_addr_mask = "255.255.255.255"
-      vrf_forwarding = "vrf_2"
+      vrf_forwarding = module.info.org.c8kv2.lo2.vrf
+      ipv4_addr      = module.info.org.c8kv2.lo2.ip
+      ipv4_addr_mask = module.info.org.c8kv2.lo2.mask
     }
   }
   depends_on = [module.vrf]
@@ -172,12 +176,12 @@ module "tun" {
     2 : {
       shutdown                        = false
       description                     = "VRF2 TUNNEL"
-      ipv4_addr                       = "10.2.0.2"
-      ipv4_addr_mask                  = "255.255.255.252"
-      tunnel_dest_ipv4                = "10.1.0.1"
+      vrf_forwarding                  = module.info.org.c8kv2.tu2.vrf
+      ipv4_addr                       = module.info.org.c8kv2.tu2.ip
+      ipv4_addr_mask                  = module.info.org.c8kv2.tu2.mask
+      tunnel_dest_ipv4                = module.info.org.c8kv1.g2.ip
       tunnel_src                      = "GigabitEthernet2"
       tunnel_protection_ipsec_profile = "ipsec_profile"
-      vrf_forwarding                  = "vrf_2"
     }
   }
   depends_on = [module.vrf]
@@ -191,19 +195,15 @@ resource "iosxe_cli" "tunnel_vrf" {
   depends_on = [module.tun]
 }
 
-locals {
-  local_asn = "65002"
-}
-
 module "bgp" {
   source     = "../../modules/features/protocol/bgp/bgp"
-  asn        = local.local_asn
+  asn        = module.info.org.c8kv2.asn
   depends_on = [module.vrf]
 }
 
 module "addrf_ipv4_vrf" {
   source = "../../modules/features/protocol/bgp/addrf_ipv4_vrf"
-  asn    = local.local_asn
+  asn    = module.info.org.c8kv2.asn
   vrfs = [
     {
       name = "vrf_1"
@@ -220,16 +220,16 @@ module "addrf_ipv4u_vrf_neig" {
   source = "../../modules/features/protocol/bgp/addrf_ipv4u_vrf_neig"
   neig = {
     vrf_1 : {
-      asn                  = local.local_asn
-      ip                   = "10.1.0.1"
-      remote_as            = "65001"
+      asn                  = module.info.org.c8kv2.asn
+      ip                   = module.info.org.c8kv1.g2.ip
+      remote_as            = module.info.org.c8kv1.asn
       activate             = true
       soft_reconfiguration = "inbound"
     }
     vrf_2 : {
-      asn                  = local.local_asn
-      ip                   = "10.2.0.1"
-      remote_as            = "65001"
+      asn                  = module.info.org.c8kv2.asn
+      ip                   = module.info.org.c8kv1.tu2.ip
+      remote_as            = module.info.org.c8kv1.asn
       activate             = true
       soft_reconfiguration = "inbound"
     }
