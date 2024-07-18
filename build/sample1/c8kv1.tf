@@ -387,6 +387,26 @@ module "addrf_ipv4u_vrf_neig" {
   depends_on = [module.addrf_ipv4_vrf]
 }
 
+module "logging" {
+  source            = "../../modules/features/system/logging/logging"
+  buffered_severity = "informational"
+  origin_id_type    = "hostname"
+  source_interfaces_vrf = [
+    {
+      interface_name = "Loopback2"
+      vrf            = "vrf_2"
+    }
+  ]
+}
+module "logging_host_vrf" {
+  source = "../../modules/features/system/logging/ipv4_host_vrf"
+  hosts = {
+    1 : {
+      ipv4_host = "1.1.1.2"
+      vrf       = "vrf_2"
+    }
+  }
+}
 
 resource "iosxe_save_config" "wr_mem" {
   save = false

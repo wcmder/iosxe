@@ -14,5 +14,5 @@ resource "iosxe_logging_ipv4_host_transport" "logging_ipv4_host" {
   ipv4_host           = each.value.ipv4_host
   transport_udp_ports = each.value.transport_udp_ports
   transport_tcp_ports = each.value.transport_tcp_ports
-  transport_tls_ports = each.valuetransport_tls_ports
+  transport_tls_ports = each.value.transport_tls_ports
 }
