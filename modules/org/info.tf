@@ -46,14 +46,17 @@ locals {
       }
     }
 
-    acl       = local.acls
-    prefix    = local.prefix
-    as_path   = local.as_paths
-    comm_list = local.comm_lists
-    rmap      = local.rmaps
+    acl         = local.acls
+    prefix_list = local.prefix_lists
+    as_path     = local.as_paths
+    comm_list   = local.comm_lists
+    rmap        = local.rmaps
 
   }
 }
+
+
+
 
 # ACL definition
 locals {
@@ -107,7 +110,7 @@ locals {
 
 # Preifx List definition
 locals {
-  prefix = {
+  prefix_lists = {
     prefix_list_test = {
       prefixes = [
         {

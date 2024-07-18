@@ -145,11 +145,11 @@ module "acl_ext" {
   }
 }
 
-module "prefix" {
+module "prefix_list" {
   source = "../../modules/features/list/prefix"
   lists = {
     1 : {
-      prefixes = module.org.info.prefix.prefix_list_test.prefixes
+      prefixes = module.org.info.prefix_list.prefix_list_test.prefixes
     }
   }
 }
