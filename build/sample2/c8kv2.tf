@@ -202,13 +202,13 @@ module "ipsec_profile" {
 }
 
 module "bgp" {
-  source     = "../../modules/features/protocol/bgp/bgp"
+  source     = "../../modules/features/routing/bgp/bgp"
   asn        = module.org.info.c8kv2.asn
   depends_on = [module.vrf]
 }
 
 module "addrf_ipv4_vrf" {
-  source = "../../modules/features/protocol/bgp/addrf_ipv4_vrf"
+  source = "../../modules/features/routing/bgp/addrf_ipv4_vrf"
   asn    = module.org.info.c8kv2.asn
   vrfs = [
     {
@@ -223,7 +223,7 @@ module "addrf_ipv4_vrf" {
 }
 
 module "addrf_ipv4u_vrf_neig" {
-  source = "../../modules/features/protocol/bgp/addrf_ipv4u_vrf_neig"
+  source = "../../modules/features/routing/bgp/addrf_ipv4u_vrf_neig"
   neig = {
     vrf_1 : {
       asn                  = module.org.info.c8kv2.asn
