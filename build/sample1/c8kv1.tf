@@ -1,20 +1,28 @@
 # cli command for troubleshooting - monitor log profile restconf internal
 
-module "info" {
+module "org" {
   source = "../../modules/org/"
 }
 
-module "wder" {
-  source            = "../../modules/features/aaa/username"
-  name              = "wder"
-  secret            = "$14$FMQD$laPJm4.svoLOYU$GtHeW3P1PWjCdxlBY5fCFSHaF8vmMVWfMLcX3NyIpWU" # test123
-  privilege         = 15
-  secret_encryption = "9"
+module "user" {
+  source = "../../modules/features/aaa/username"
+  usernames = {
+    wder : {
+      secret            = "$14$FMQD$laPJm4.svoLOYU$GtHeW3P1PWjCdxlBY5fCFSHaF8vmMVWfMLcX3NyIpWU" # test123
+      privilege         = 15
+      secret_encryption = "9"
+    }
+    test : {
+      secret            = "$14$hKfl$ldzuGM4aTguSKk$WD/kwFwUXiVINhw83cpJl40Ka2LLsI6YS/tVbK8pvVA"
+      privilege         = 1
+      secret_encryption = "9"
+    }
+  }
 }
 
 module "system" {
   source   = "../../modules/features/system/system"
-  hostname = module.info.org.c8kv1.hostname
+  hostname = module.org.info.c8kv1.hostname
 }
 
 module "cdp" {
@@ -41,116 +49,15 @@ module "vrf" {
   }
 }
 
-# ikev2 timers
-module "ikev2" {
-  source = "../../modules/features/crypto/ikev2"
-}
-
-# ikev2 proposal
-module "ikev2_proposal" {
-  source = "../../modules/features/crypto/ikev2_proposal"
-  proposals = {
-    ikev2_proposal : {
-      encryption_aes_gcm_256 = true
-      group_twenty           = true
-      prf_sha256             = true
-    }
-  }
-}
-
-# ikev2 policies - match local to a proposal
-module "ikev2_policy" {
-  source = "../../modules/features/crypto/ikev2_policy"
-  policies = {
-    ikev2_policy : {
-      match_addr_local_ips = [module.info.org.c8kv1.g2.ip]
-      match_fvrf           = module.info.org.c8kv1.g2.vrf
-      proposals = [
-        {
-          proposals = "ikev2_proposal"
-        }
-      ]
-    }
-  }
-  depends_on = [module.ikev2_proposal]
-}
-
-# ikev2 keyrings - match remote id - ip, fqdn
-module "ikev2_keyring" {
-  source = "../../modules/features/crypto/ikev2_keyring"
-  keyrings = {
-    ikev2_keys : {
-      peers = [
-        {
-          name                      = module.info.org.c8kv2.hostname
-          ipv4_address              = module.info.org.c8kv2.g2.ip
-          ipv4_mask                 = module.info.org.c8kv2.g2.mask
-          pre_shared_key            = "cisco123"
-          pre_shared_key_encryption = "0"
-        }
-      ]
-    }
-  }
-}
-
-# ikev2 profile - set local id and match remote id - ip, fqdn
-module "ikev2_profile" {
-  source = "../../modules/features/crypto/ikev2_profile"
-  profiles = {
-    ikev2_profile : {
-      delete_mode           = "all"
-      auth_local_pre_share  = true
-      auth_remote_pre_share = true
-      keyring_local         = "ikev2_keys"
-      match_addr_local_ip   = module.info.org.c8kv1.g2.ip
-      match_fvrf            = module.info.org.c8kv1.g2.vrf
-      match_id_remote_ipv4_ips = [
-        {
-          address = module.info.org.c8kv2.g2.ip
-          mask    = module.info.org.c8kv2.g2.mask
-        }
-      ]
-    }
-  }
-  depends_on = [module.ikev2_keyring]
-}
-
-# ipsec ts
-module "ipsec_ts" {
-  source = "../../modules/features/crypto/ipsec_ts"
-  tsets = {
-    ipsec_ts : {
-      mode_tunnel = true
-      esp         = "esp-aes"
-      esp_hmac    = "esp-sha256-hmac"
-    }
-  }
-}
-
-# ipsec prfoile
-module "ipsec_profile" {
-  source = "../../modules/features/crypto/ipsec_profile"
-  profiles = {
-    ipsec_profile : {
-      ipsec_ts_set  = ["ipsec_ts"]
-      ikev2_profile = "ikev2_profile"
-    }
-  }
-  depends_on = [
-    module.ipsec_ts,
-    module.ikev2_profile
-  ]
-}
-
 module "eth" {
   source = "../../modules/features/interface/eth"
   eth = {
     GigabitEthernet2 : {
       shutdown       = false
       description    = "VRF1 BGP NEIGHBOR"
-      vrf_forwarding = module.info.org.c8kv1.g2.vrf
-      ipv4_addr      = module.info.org.c8kv1.g2.ip
-      ipv4_addr_mask = module.info.org.c8kv1.g2.mask
+      vrf_forwarding = module.org.info.c8kv1.g2.vrf
+      ipv4_addr      = module.org.info.c8kv1.g2.ip
+      ipv4_addr_mask = module.org.info.c8kv1.g2.mask
     }
   }
   depends_on = [module.vrf]
@@ -162,9 +69,9 @@ module "lo" {
     2 : {
       shutdown       = false
       description    = "VRF2 LOOPBACK"
-      vrf_forwarding = module.info.org.c8kv1.lo2.vrf
-      ipv4_addr      = module.info.org.c8kv1.lo2.ip
-      ipv4_addr_mask = module.info.org.c8kv1.lo2.mask
+      vrf_forwarding = module.org.info.c8kv1.lo2.vrf
+      ipv4_addr      = module.org.info.c8kv1.lo2.ip
+      ipv4_addr_mask = module.org.info.c8kv1.lo2.mask
     }
   }
   depends_on = [module.vrf]
@@ -176,10 +83,10 @@ module "tun" {
     2 : {
       shutdown                        = false
       description                     = "VRF2 TUNNEL"
-      vrf_forwarding                  = module.info.org.c8kv1.tu2.vrf
-      ipv4_addr                       = module.info.org.c8kv1.tu2.ip
-      ipv4_addr_mask                  = module.info.org.c8kv1.tu2.mask
-      tunnel_dest_ipv4                = module.info.org.c8kv2.g2.ip
+      vrf_forwarding                  = module.org.info.c8kv1.tu2.vrf
+      ipv4_addr                       = module.org.info.c8kv1.tu2.ip
+      ipv4_addr_mask                  = module.org.info.c8kv1.tu2.mask
+      tunnel_dest_ipv4                = module.org.info.c8kv2.g2.ip
       tunnel_src                      = "GigabitEthernet2"
       tunnel_protection_ipsec_profile = "ipsec_profile"
     }
@@ -218,9 +125,180 @@ module "static_rt_vrf" {
   depends_on = [module.vrf]
 }
 
+module "acl_std" {
+  source = "../../modules/features/list/acl_std"
+  acls = {
+    1 : {
+      name    = module.org.info.acl.std.std_test.name
+      entries = module.org.info.acl.std.std_test.entries
+    }
+  }
+}
+
+module "acl_ext" {
+  source = "../../modules/features/list/acl_ext"
+  acls = {
+    1 : {
+      name    = module.org.info.acl.ext.ext_test.name
+      entries = module.org.info.acl.ext.ext_test.entries
+    }
+  }
+}
+
+module "prefix" {
+  source = "../../modules/features/list/prefix"
+  lists = {
+    1 : {
+      prefixes = module.org.info.prefix.prefix_list_test.prefixes
+    }
+  }
+}
+
+module "as_path" {
+  source = "../../modules/features/list/as_path"
+  as_paths = {
+    1 : {
+      name    = module.org.info.as_path.1.name
+      entries = module.org.info.as_path.1.entries
+    }
+  }
+}
+
+module "comm_list_std" {
+  source = "../../modules/features/list/comm_std"
+  lists = {
+    1 : {
+      name           = module.org.info.comm_list.std.std_comm_list_test.name
+      deny_entries   = module.org.info.comm_list.std.std_comm_list_test.deny_entries
+      permit_entries = module.org.info.comm_list.std.std_comm_list_test.permit_entries
+    }
+  }
+}
+
+module "comm_list_exp" {
+  source = "../../modules/features/list/comm_exp"
+  lists = {
+    1 : {
+      name    = module.org.info.comm_list.exp.exp_comm_list_test.name
+      entries = module.org.info.comm_list.exp.exp_comm_list_test.entries
+    }
+  }
+}
+
+module "rmap" {
+  source = "../../modules/features/list/rmap"
+  rmaps = {
+    1 : {
+      name    = module.org.info.rmap.rmap_test.name
+      entries = module.org.info.rmap.rmap_test.entries
+    }
+  }
+}
+
+# ikev2 timers
+module "ikev2" {
+  source = "../../modules/features/crypto/ikev2"
+}
+
+# ikev2 proposal
+module "ikev2_proposal" {
+  source = "../../modules/features/crypto/ikev2_proposal"
+  proposals = {
+    ikev2_proposal : {
+      encryption_aes_gcm_256 = true
+      group_twenty           = true
+      prf_sha256             = true
+    }
+  }
+}
+
+# ikev2 policies - match local to a proposal
+module "ikev2_policy" {
+  source = "../../modules/features/crypto/ikev2_policy"
+  policies = {
+    ikev2_policy : {
+      match_addr_local_ips = [module.org.info.c8kv1.g2.ip]
+      match_fvrf           = module.org.info.c8kv1.g2.vrf
+      proposals = [
+        {
+          proposals = "ikev2_proposal"
+        }
+      ]
+    }
+  }
+  depends_on = [module.ikev2_proposal]
+}
+
+# ikev2 keyrings - match remote id - ip, fqdn
+module "ikev2_keyring" {
+  source = "../../modules/features/crypto/ikev2_keyring"
+  keyrings = {
+    ikev2_keys : {
+      peers = [
+        {
+          name                      = module.org.info.c8kv2.hostname
+          ipv4_address              = module.org.info.c8kv2.g2.ip
+          ipv4_mask                 = module.org.info.c8kv2.g2.mask
+          pre_shared_key            = "cisco123"
+          pre_shared_key_encryption = "0"
+        }
+      ]
+    }
+  }
+}
+
+# ikev2 profile - set local id and match remote id: ip, fqdn
+module "ikev2_profile" {
+  source = "../../modules/features/crypto/ikev2_profile"
+  profiles = {
+    ikev2_profile : {
+      delete_mode           = "all"
+      auth_local_pre_share  = true
+      auth_remote_pre_share = true
+      keyring_local         = "ikev2_keys"
+      match_addr_local_ip   = module.org.info.c8kv1.g2.ip
+      match_fvrf            = module.org.info.c8kv1.g2.vrf
+      match_id_remote_ipv4_ips = [
+        {
+          address = module.org.info.c8kv2.g2.ip
+          mask    = module.org.info.c8kv2.g2.mask
+        }
+      ]
+    }
+  }
+  depends_on = [module.ikev2_keyring]
+}
+
+# ipsec ts
+module "ipsec_ts" {
+  source = "../../modules/features/crypto/ipsec_ts"
+  tsets = {
+    ipsec_ts : {
+      mode_tunnel = true
+      esp         = "esp-aes"
+      esp_hmac    = "esp-sha256-hmac"
+    }
+  }
+}
+
+# ipsec prfoile
+module "ipsec_profile" {
+  source = "../../modules/features/crypto/ipsec_profile"
+  profiles = {
+    ipsec_profile : {
+      ipsec_ts_set  = ["ipsec_ts"]
+      ikev2_profile = "ikev2_profile"
+    }
+  }
+  depends_on = [
+    module.ipsec_ts,
+    module.ikev2_profile
+  ]
+}
+
 module "bgp" {
   source     = "../../modules/features/protocol/bgp/bgp"
-  asn        = module.info.org.c8kv1.asn
+  asn        = module.org.info.c8kv1.asn
   depends_on = [module.vrf]
 }
 
@@ -228,9 +306,9 @@ module "bgp_neig" {
   source = "../../modules/features/protocol/bgp/bgp_neig"
   neig = {
     1 : {
-      asn       = module.info.org.c8kv1.asn
+      asn       = module.org.info.c8kv1.asn
       ip        = "10.0.0.2"
-      remote_as = module.info.org.c8kv2.asn
+      remote_as = module.org.info.c8kv2.asn
     }
   }
   depends_on = [module.bgp]
@@ -238,7 +316,7 @@ module "bgp_neig" {
 
 module "addrf_ipv4" {
   source = "../../modules/features/protocol/bgp/addrf_ipv4"
-  asn    = module.info.org.c8kv1.asn
+  asn    = module.org.info.c8kv1.asn
   ipv4_unicast_aggregate_addresses = [
     {
       ipv4_address = "10.0.0.0"
@@ -252,7 +330,7 @@ module "addrf_ipv4u_neig" {
   source = "../../modules/features/protocol/bgp/addrf_ipv4u_neig"
   neig = {
     1 : {
-      asn                  = module.info.org.c8kv1.asn
+      asn                  = module.org.info.c8kv1.asn
       ip                   = "10.0.0.2"
       activate             = true
       soft_reconfiguration = "inbound"
@@ -263,7 +341,7 @@ module "addrf_ipv4u_neig" {
 
 module "addrf_ipv4_vrf" {
   source = "../../modules/features/protocol/bgp/addrf_ipv4_vrf"
-  asn    = module.info.org.c8kv1.asn
+  asn    = module.org.info.c8kv1.asn
   vrfs = [
     {
       name = "vrf_1"
@@ -292,16 +370,16 @@ module "addrf_ipv4u_vrf_neig" {
   source = "../../modules/features/protocol/bgp/addrf_ipv4u_vrf_neig"
   neig = {
     vrf_1 : {
-      asn                  = module.info.org.c8kv1.asn
-      ip                   = module.info.org.c8kv2.g2.ip
-      remote_as            = module.info.org.c8kv2.asn
+      asn                  = module.org.info.c8kv1.asn
+      ip                   = module.org.info.c8kv2.g2.ip
+      remote_as            = module.org.info.c8kv2.asn
       activate             = true
       soft_reconfiguration = "inbound"
     }
     vrf_2 : {
-      asn                  = module.info.org.c8kv1.asn
-      ip                   = module.info.org.c8kv2.tu2.ip
-      remote_as            = module.info.org.c8kv2.asn
+      asn                  = module.org.info.c8kv1.asn
+      ip                   = module.org.info.c8kv2.tu2.ip
+      remote_as            = module.org.info.c8kv2.asn
       activate             = true
       soft_reconfiguration = "inbound"
     }

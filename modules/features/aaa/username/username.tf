@@ -10,15 +10,12 @@ terraform {
 }
 
 resource "iosxe_username" "username" {
-  name              = var.name
-  privilege         = var.privilege
-  description       = var.description
-  secret_encryption = var.secret_encryption
-  secret            = var.secret
-  #password_encryption = var.password_encryption
-  #password            = var.password
-}
-
-output "id" {
-  value = iosxe_username.username.id
+  for_each          = var.usernames
+  name              = each.key
+  privilege         = each.value.privilege
+  description       = each.value.description
+  secret_encryption = each.value.secret_encryption
+  secret            = each.value.secret
+  #password_encryption = each.value.password_encryption
+  #password            = each.value.password
 }
