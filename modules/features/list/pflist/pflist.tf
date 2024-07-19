@@ -9,7 +9,7 @@ terraform {
   }
 }
 
-resource "iosxe_prefix_list" "prefix" {
+resource "iosxe_prefix_list" "pflist" {
   for_each                = var.lists
   prefix_list_description = each.value.prefix_list_description
   prefixes                = each.value.prefixes

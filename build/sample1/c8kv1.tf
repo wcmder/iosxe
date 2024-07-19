@@ -146,7 +146,7 @@ module "acl_ext" {
 }
 
 module "prefix_list" {
-  source = "../../modules/features/list/prefix"
+  source = "../../modules/features/list/pflist"
   lists = {
     1 : {
       prefixes = module.org.info.prefix_list.prefix_list_test.prefixes
@@ -398,6 +398,10 @@ module "logging" {
       vrf            = module.org.info.logging.1.vrf
     }
   ]
+  depends_on = [
+    module.lo,
+    module.vrf,
+  ]
 }
 module "logging_host_vrf" {
   source = "../../modules/features/system/logging/ipv4_host_vrf"
@@ -431,7 +435,7 @@ module "snmp_grp" {
   source = "../../modules/features/system/snmp/snmp_grp"
   grps = {
     1 : {
-      name = "READ_GRP"
+      name = "read_grp"
       v3_security = [
         {
           security_level = "priv"
@@ -442,6 +446,7 @@ module "snmp_grp" {
       ]
     }
   }
+  depends_on = [module.snmp]
 }
 
 module "snmp_usr" {
@@ -449,14 +454,18 @@ module "snmp_usr" {
   usrs = {
     1 : {
       username                   = "MON"
-      grpname                    = "READ_GRP"
+      grpname                    = "read_grp"
       v3_auth_algorithm          = "sha"
       v3_auth_password           = "what"
       v3_auth_priv_aes_algorithm = "128"
       v3_auth_priv_aes_password  = "what"
-      v3_auth_access_acl_name    = "snmp_acl1"
+      v3_auth_access_acl_name    = "std_test"
     }
   }
+  depends_on = [
+    module.acl_std,
+    module.snmp_grp,
+  ]
 }
 
 resource "iosxe_save_config" "wr_mem" {
