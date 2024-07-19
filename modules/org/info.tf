@@ -1,5 +1,5 @@
 locals {
-  info = {
+  devices = {
     c8kv1 = {
       hostname = "c8kv1.local"
       asn      = "65001"
@@ -45,13 +45,6 @@ locals {
         gw   = ""
       }
     }
-
-    acl         = local.acls
-    prefix_list = local.prefix_lists
-    as_path     = local.as_paths
-    comm_list   = local.comm_lists
-    rmap        = local.rmaps
-
   }
 }
 
@@ -179,6 +172,29 @@ locals {
   }
 }
 
+locals {
+  logging = {
+    1 = {
+      vrf    = "vrf_2"
+      host   = "1.1.1.2"
+      port   = 514
+      src_if = "Loopback2"
+    }
+  }
+}
+
+locals {
+  config = {
+    device      = local.devices
+    acl         = local.acls
+    prefix_list = local.prefix_lists
+    as_path     = local.as_paths
+    comm_list   = local.comm_lists
+    rmap        = local.rmaps
+    logging     = local.logging
+  }
+}
+
 output "info" {
-  value = local.info
+  value = local.config
 }

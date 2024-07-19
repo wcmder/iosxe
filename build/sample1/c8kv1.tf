@@ -5,7 +5,7 @@ module "org" {
 }
 
 module "user" {
-  source = "../../modules/features/aaa/username"
+  source = "../../modules/features/aaa/usr"
   usernames = {
     wder : {
       secret            = "$14$FMQD$laPJm4.svoLOYU$GtHeW3P1PWjCdxlBY5fCFSHaF8vmMVWfMLcX3NyIpWU" # test123
@@ -22,7 +22,7 @@ module "user" {
 
 module "system" {
   source   = "../../modules/features/system/system"
-  hostname = module.org.info.c8kv1.hostname
+  hostname = module.org.info.device.c8kv1.hostname
 }
 
 module "cdp" {
@@ -55,9 +55,9 @@ module "eth" {
     GigabitEthernet2 : {
       shutdown       = false
       description    = "VRF1 BGP NEIGHBOR"
-      vrf_forwarding = module.org.info.c8kv1.g2.vrf
-      ipv4_addr      = module.org.info.c8kv1.g2.ip
-      ipv4_addr_mask = module.org.info.c8kv1.g2.mask
+      vrf_forwarding = module.org.info.device.c8kv1.g2.vrf
+      ipv4_addr      = module.org.info.device.c8kv1.g2.ip
+      ipv4_addr_mask = module.org.info.device.c8kv1.g2.mask
     }
   }
   depends_on = [module.vrf]
@@ -69,9 +69,9 @@ module "lo" {
     2 : {
       shutdown       = false
       description    = "VRF2 LOOPBACK"
-      vrf_forwarding = module.org.info.c8kv1.lo2.vrf
-      ipv4_addr      = module.org.info.c8kv1.lo2.ip
-      ipv4_addr_mask = module.org.info.c8kv1.lo2.mask
+      vrf_forwarding = module.org.info.device.c8kv1.lo2.vrf
+      ipv4_addr      = module.org.info.device.c8kv1.lo2.ip
+      ipv4_addr_mask = module.org.info.device.c8kv1.lo2.mask
     }
   }
   depends_on = [module.vrf]
@@ -83,10 +83,10 @@ module "tun" {
     2 : {
       shutdown                        = false
       description                     = "VRF2 TUNNEL"
-      vrf_forwarding                  = module.org.info.c8kv1.tu2.vrf
-      ipv4_addr                       = module.org.info.c8kv1.tu2.ip
-      ipv4_addr_mask                  = module.org.info.c8kv1.tu2.mask
-      tunnel_dest_ipv4                = module.org.info.c8kv2.g2.ip
+      vrf_forwarding                  = module.org.info.device.c8kv1.tu2.vrf
+      ipv4_addr                       = module.org.info.device.c8kv1.tu2.ip
+      ipv4_addr_mask                  = module.org.info.device.c8kv1.tu2.mask
+      tunnel_dest_ipv4                = module.org.info.device.c8kv2.g2.ip
       tunnel_src                      = "GigabitEthernet2"
       tunnel_protection_ipsec_profile = "ipsec_profile"
     }
@@ -217,8 +217,8 @@ module "ikev2_policy" {
   source = "../../modules/features/crypto/ikev2_policy"
   policies = {
     ikev2_policy : {
-      match_addr_local_ips = [module.org.info.c8kv1.g2.ip]
-      match_fvrf           = module.org.info.c8kv1.g2.vrf
+      match_addr_local_ips = [module.org.info.device.c8kv1.g2.ip]
+      match_fvrf           = module.org.info.device.c8kv1.g2.vrf
       proposals = [
         {
           proposals = "ikev2_proposal"
@@ -236,9 +236,9 @@ module "ikev2_keyring" {
     ikev2_keys : {
       peers = [
         {
-          name                      = module.org.info.c8kv2.hostname
-          ipv4_address              = module.org.info.c8kv2.g2.ip
-          ipv4_mask                 = module.org.info.c8kv2.g2.mask
+          name                      = module.org.info.device.c8kv2.hostname
+          ipv4_address              = module.org.info.device.c8kv2.g2.ip
+          ipv4_mask                 = module.org.info.device.c8kv2.g2.mask
           pre_shared_key            = "cisco123"
           pre_shared_key_encryption = "0"
         }
@@ -256,12 +256,12 @@ module "ikev2_profile" {
       auth_local_pre_share  = true
       auth_remote_pre_share = true
       keyring_local         = "ikev2_keys"
-      match_addr_local_ip   = module.org.info.c8kv1.g2.ip
-      match_fvrf            = module.org.info.c8kv1.g2.vrf
+      match_addr_local_ip   = module.org.info.device.c8kv1.g2.ip
+      match_fvrf            = module.org.info.device.c8kv1.g2.vrf
       match_id_remote_ipv4_ips = [
         {
-          address = module.org.info.c8kv2.g2.ip
-          mask    = module.org.info.c8kv2.g2.mask
+          address = module.org.info.device.c8kv2.g2.ip
+          mask    = module.org.info.device.c8kv2.g2.mask
         }
       ]
     }
@@ -298,7 +298,7 @@ module "ipsec_profile" {
 
 module "bgp" {
   source     = "../../modules/features/routing/bgp/bgp"
-  asn        = module.org.info.c8kv1.asn
+  asn        = module.org.info.device.c8kv1.asn
   depends_on = [module.vrf]
 }
 
@@ -306,9 +306,9 @@ module "bgp_neig" {
   source = "../../modules/features/routing/bgp/bgp_neig"
   neig = {
     1 : {
-      asn       = module.org.info.c8kv1.asn
+      asn       = module.org.info.device.c8kv1.asn
       ip        = "10.0.0.2"
-      remote_as = module.org.info.c8kv2.asn
+      remote_as = module.org.info.device.c8kv2.asn
     }
   }
   depends_on = [module.bgp]
@@ -316,7 +316,7 @@ module "bgp_neig" {
 
 module "addrf_ipv4" {
   source = "../../modules/features/routing/bgp/addrf_ipv4"
-  asn    = module.org.info.c8kv1.asn
+  asn    = module.org.info.device.c8kv1.asn
   ipv4_unicast_aggregate_addresses = [
     {
       ipv4_address = "10.0.0.0"
@@ -330,7 +330,7 @@ module "addrf_ipv4u_neig" {
   source = "../../modules/features/routing/bgp/addrf_ipv4u_neig"
   neig = {
     1 : {
-      asn                  = module.org.info.c8kv1.asn
+      asn                  = module.org.info.device.c8kv1.asn
       ip                   = "10.0.0.2"
       activate             = true
       soft_reconfiguration = "inbound"
@@ -341,10 +341,11 @@ module "addrf_ipv4u_neig" {
 
 module "addrf_ipv4_vrf" {
   source = "../../modules/features/routing/bgp/addrf_ipv4_vrf"
-  asn    = module.org.info.c8kv1.asn
+  asn    = module.org.info.device.c8kv1.asn
   vrfs = [
     {
-      name = "vrf_1"
+      name                                = "vrf_1"
+      ipv4_unicast_redistribute_connected = true
       ipv4_unicast_aggregate_addresses = [
         {
           ipv4_address = "10.1.0.0"
@@ -370,16 +371,16 @@ module "addrf_ipv4u_vrf_neig" {
   source = "../../modules/features/routing/bgp/addrf_ipv4u_vrf_neig"
   neig = {
     vrf_1 : {
-      asn                  = module.org.info.c8kv1.asn
-      ip                   = module.org.info.c8kv2.g2.ip
-      remote_as            = module.org.info.c8kv2.asn
+      asn                  = module.org.info.device.c8kv1.asn
+      ip                   = module.org.info.device.c8kv2.g2.ip
+      remote_as            = module.org.info.device.c8kv2.asn
       activate             = true
       soft_reconfiguration = "inbound"
     }
     vrf_2 : {
-      asn                  = module.org.info.c8kv1.asn
-      ip                   = module.org.info.c8kv2.tu2.ip
-      remote_as            = module.org.info.c8kv2.asn
+      asn                  = module.org.info.device.c8kv1.asn
+      ip                   = module.org.info.device.c8kv2.tu2.ip
+      remote_as            = module.org.info.device.c8kv2.asn
       activate             = true
       soft_reconfiguration = "inbound"
     }
@@ -393,8 +394,8 @@ module "logging" {
   origin_id_type    = "hostname"
   source_interfaces_vrf = [
     {
-      interface_name = "Loopback2"
-      vrf            = "vrf_2"
+      interface_name = module.org.info.logging.1.src_if
+      vrf            = module.org.info.logging.1.vrf
     }
   ]
 }
@@ -402,8 +403,58 @@ module "logging_host_vrf" {
   source = "../../modules/features/system/logging/ipv4_host_vrf"
   hosts = {
     1 : {
-      ipv4_host = "1.1.1.2"
-      vrf       = "vrf_2"
+      ipv4_host = module.org.info.logging.1.host
+      vrf       = module.org.info.logging.1.vrf
+    }
+  }
+}
+
+module "snmp" {
+  source   = "../../modules/features/system/snmp/snmp"
+  contact  = "Wallace Der"
+  location = "virtual"
+  contexts = [
+    {
+      name = "mon"
+    }
+  ]
+  views = [
+    {
+      name    = "interface"
+      mib     = "interfaces"
+      inc_exl = "included"
+    }
+  ]
+}
+
+module "snmp_grp" {
+  source = "../../modules/features/system/snmp/snmp_grp"
+  grps = {
+    1 : {
+      name = "READ_GRP"
+      v3_security = [
+        {
+          security_level = "priv"
+          context_node   = "mon"
+          read_node      = "interface"
+          notify_node    = "interface"
+        }
+      ]
+    }
+  }
+}
+
+module "snmp_usr" {
+  source = "../../modules/features/system/snmp/snmp_usr"
+  usrs = {
+    1 : {
+      username                   = "MON"
+      grpname                    = "READ_GRP"
+      v3_auth_algorithm          = "sha"
+      v3_auth_password           = "what"
+      v3_auth_priv_aes_algorithm = "128"
+      v3_auth_priv_aes_password  = "what"
+      v3_auth_access_acl_name    = "snmp_acl1"
     }
   }
 }
