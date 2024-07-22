@@ -14,7 +14,7 @@ module "user" {
     }
     test : {
       secret            = "$14$hKfl$ldzuGM4aTguSKk$WD/kwFwUXiVINhw83cpJl40Ka2LLsI6YS/tVbK8pvVA"
-      privilege         = 1
+      privilege         = 2
       secret_encryption = "9"
     }
   }
@@ -58,12 +58,12 @@ module "eth" {
       vrf_forwarding = module.org.info.device.c8kv1.g2.vrf
       ipv4_addr      = module.org.info.device.c8kv1.g2.ip
       ipv4_addr_mask = module.org.info.device.c8kv1.g2.mask
-    } /*
-    GigabitEthernet3 : {
+    }
+    "GigabitEthernet3.10" : {
       shutdown                    = false
       description                 = "SUB-IF TEST"
       encapsulation_dot1q_vlan_id = 10
-    }*/
+    }
   }
   depends_on = [module.vrf]
 }
@@ -133,7 +133,7 @@ module "static_rt_vrf" {
 module "acl_std" {
   source = "../../modules/features/list/acl_std"
   acls = {
-    1 : {
+    std_test : {
       name    = module.org.info.acl.std.std_test.name
       entries = module.org.info.acl.std.std_test.entries
     }
@@ -143,7 +143,7 @@ module "acl_std" {
 module "acl_ext" {
   source = "../../modules/features/list/acl_ext"
   acls = {
-    1 : {
+    ext_test : {
       name    = module.org.info.acl.ext.ext_test.name
       entries = module.org.info.acl.ext.ext_test.entries
     }
@@ -153,7 +153,7 @@ module "acl_ext" {
 module "prefix_list" {
   source = "../../modules/features/list/pflist"
   lists = {
-    1 : {
+    prefix_list_test : {
       prefixes = module.org.info.prefix_list.prefix_list_test.prefixes
     }
   }
@@ -162,7 +162,7 @@ module "prefix_list" {
 module "as_path" {
   source = "../../modules/features/list/as_path"
   as_paths = {
-    1 : {
+    aspath1 : {
       name    = module.org.info.as_path.1.name
       entries = module.org.info.as_path.1.entries
     }
@@ -172,7 +172,7 @@ module "as_path" {
 module "comm_list_std" {
   source = "../../modules/features/list/comm_std"
   lists = {
-    1 : {
+    std_comm_list_test : {
       name           = module.org.info.comm_list.std.std_comm_list_test.name
       deny_entries   = module.org.info.comm_list.std.std_comm_list_test.deny_entries
       permit_entries = module.org.info.comm_list.std.std_comm_list_test.permit_entries
@@ -183,7 +183,7 @@ module "comm_list_std" {
 module "comm_list_exp" {
   source = "../../modules/features/list/comm_exp"
   lists = {
-    1 : {
+    exp_comm_list_test : {
       name    = module.org.info.comm_list.exp.exp_comm_list_test.name
       entries = module.org.info.comm_list.exp.exp_comm_list_test.entries
     }
@@ -193,7 +193,7 @@ module "comm_list_exp" {
 module "rmap" {
   source = "../../modules/features/list/rmap"
   rmaps = {
-    1 : {
+    rmap_test : {
       name    = module.org.info.rmap.rmap_test.name
       entries = module.org.info.rmap.rmap_test.entries
     }
@@ -241,11 +241,10 @@ module "ikev2_keyring" {
     ikev2_keys : {
       peers = [
         {
-          name                      = module.org.info.device.c8kv2.hostname
-          ipv4_address              = module.org.info.device.c8kv2.g2.ip
-          ipv4_mask                 = module.org.info.device.c8kv2.g2.mask
-          pre_shared_key            = "cisco123"
-          pre_shared_key_encryption = "0"
+          name           = module.org.info.device.c8kv2.hostname
+          ipv4_address   = module.org.info.device.c8kv2.g2.ip
+          ipv4_mask      = module.org.info.device.c8kv2.g2.mask
+          pre_shared_key = "cisco123"
         }
       ]
     }
@@ -310,7 +309,7 @@ module "bgp" {
 module "bgp_neig" {
   source = "../../modules/features/routing/bgp/bgp_neig"
   neig = {
-    1 : {
+    neig1 : {
       asn       = module.org.info.device.c8kv1.asn
       ip        = "10.0.0.2"
       remote_as = module.org.info.device.c8kv2.asn
@@ -334,7 +333,7 @@ module "addrf_ipv4" {
 module "addrf_ipv4u_neig" {
   source = "../../modules/features/routing/bgp/addrf_ipv4u_neig"
   neig = {
-    1 : {
+    neig1 : {
       asn                  = module.org.info.device.c8kv1.asn
       ip                   = "10.0.0.2"
       activate             = true
@@ -411,7 +410,7 @@ module "logging" {
 module "logging_host_vrf" {
   source = "../../modules/features/system/logging/ipv4_host_vrf"
   hosts = {
-    1 : {
+    h1 : {
       ipv4_host = module.org.info.logging.1.host
       vrf       = module.org.info.logging.1.vrf
     }
@@ -440,7 +439,7 @@ module "snmp" {
 module "snmp_grp" {
   source = "../../modules/features/system/snmp/snmp_grp"
   grps = {
-    1 : {
+    read_grp : {
       name = "read_grp"
       v3_security = [
         {
@@ -455,10 +454,11 @@ module "snmp_grp" {
   depends_on = [module.snmp]
 }
 
+
 module "snmp_usr" {
   source = "../../modules/features/system/snmp/snmp_usr"
   usrs = {
-    1 : {
+    user1 : {
       username                   = "MON"
       grpname                    = "read_grp"
       v3_auth_algorithm          = "sha"
@@ -473,6 +473,7 @@ module "snmp_usr" {
     module.snmp_grp,
   ]
 }
+
 
 resource "iosxe_save_config" "wr_mem" {
   save = false

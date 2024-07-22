@@ -192,7 +192,7 @@ variable "source_interface_traps_loopback" {
 
 variable "ifindex_persist" {
   type    = bool
-  default = true
+  default = null
 }
 
 variable "enable_informs" {

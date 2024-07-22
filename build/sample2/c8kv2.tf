@@ -141,11 +141,10 @@ module "ikev2_keyring" {
     ikev2_keys : {
       peers = [
         {
-          name                      = module.org.info.device.c8kv1.hostname
-          ipv4_address              = module.org.info.device.c8kv1.g2.ip
-          ipv4_mask                 = module.org.info.device.c8kv1.g2.mask
-          pre_shared_key            = "cisco123"
-          pre_shared_key_encryption = "0"
+          name           = module.org.info.device.c8kv1.hostname
+          ipv4_address   = module.org.info.device.c8kv1.g2.ip
+          ipv4_mask      = module.org.info.device.c8kv1.g2.mask
+          pre_shared_key = "cisco123"
         }
       ]
     }

@@ -9,6 +9,7 @@ terraform {
   }
 }
 
+# BUG, can't maintain state
 resource "iosxe_logging_ipv4_host_vrf_transport" "logging_ipv4_host_vrf" {
   for_each            = var.hosts
   ipv4_host           = each.value.ipv4_host

@@ -49,7 +49,7 @@ resource "iosxe_snmp_server" "snmp_server" {
   source_interface_traps_vlan                      = var.source_interface_traps_vlan
   source_interface_traps_loopback                  = var.source_interface_traps_loopback
 
-  ifindex_persist                              = var.ifindex_persist
+  ifindex_persist                              = var.ifindex_persist # BUG
   enable_informs                               = var.enable_informs
   enable_logging_getop                         = var.enable_logging_getop
   enable_logging_setop                         = var.enable_logging_setop

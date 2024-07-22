@@ -9,6 +9,7 @@ terraform {
   }
 }
 
+# BUG, can't maintain state
 resource "iosxe_snmp_server_user" "snmp_usr" {
   for_each                    = var.usrs
   username                    = each.value.username
