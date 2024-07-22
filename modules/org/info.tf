@@ -172,6 +172,7 @@ locals {
   }
 }
 
+# Logging
 locals {
   logging = {
     1 = {

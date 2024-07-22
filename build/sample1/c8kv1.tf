@@ -58,7 +58,12 @@ module "eth" {
       vrf_forwarding = module.org.info.device.c8kv1.g2.vrf
       ipv4_addr      = module.org.info.device.c8kv1.g2.ip
       ipv4_addr_mask = module.org.info.device.c8kv1.g2.mask
-    }
+    } /*
+    GigabitEthernet3 : {
+      shutdown                    = false
+      description                 = "SUB-IF TEST"
+      encapsulation_dot1q_vlan_id = 10
+    }*/
   }
   depends_on = [module.vrf]
 }
@@ -411,6 +416,7 @@ module "logging_host_vrf" {
       vrf       = module.org.info.logging.1.vrf
     }
   }
+  depends_on = [module.vrf]
 }
 
 module "snmp" {

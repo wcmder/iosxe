@@ -20,6 +20,7 @@ resource "iosxe_interface_ethernet" "eth" {
   ip_redirects    = each.value.ip_redirects
   ip_unreachables = each.value.ip_unreachables
   arp_timeout     = each.value.arp_timeout
+  load_interval   = each.value.load_interval
 
   switchport                   = each.value.switchport
   spanning_tree_link_type      = each.value.spanning_tree_link_type
@@ -57,6 +58,9 @@ resource "iosxe_interface_ethernet" "eth" {
   ip_access_group_in_enable  = each.value.ip_access_group_in_enable
   ip_access_group_out        = each.value.ip_access_group_out
   ip_access_group_out_enable = each.value.ip_access_group_out_enable
+
+  channel_group_mode   = each.value.channel_group_mode
+  channel_group_number = each.value.channel_group_number
 
   service_policy_input  = each.value.service_policy_input
   service_policy_output = each.value.service_policy_output

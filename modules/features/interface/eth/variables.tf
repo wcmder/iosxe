@@ -19,6 +19,7 @@ variable "eth" {
     ip_redirects               = optional(bool)
     ip_unreachables            = optional(bool)
     arp_timeout                = optional(number)
+    load_interval              = optional(number)
     vrf_forwarding             = optional(string)
     ipv4_addr                  = optional(string)
     ipv4_addr_mask             = optional(string)
@@ -56,6 +57,9 @@ variable "eth" {
     bfd_interval_multiplier = optional(number)
     bfd_local_addr          = optional(string)
     bfd_template            = optional(string)
+
+    channel_group_mode   = optional(string)
+    channel_group_number = optional(number)
 
     service_policy_input  = optional(string)
     service_policy_output = optional(string)
