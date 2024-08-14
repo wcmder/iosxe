@@ -25,7 +25,7 @@ locals {
 
     c8kv2 = {
       hostname = "c8kv2.local"
-      asn      = "65022"
+      asn      = "65002"
       g2 = {
         vrf  = "vrf_1"
         ip   = "10.1.0.2"
