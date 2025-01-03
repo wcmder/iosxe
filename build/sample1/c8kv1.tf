@@ -393,6 +393,20 @@ module "addrf_ipv4u_vrf_neig" {
 }
 
 module "logging" {
+  source       = "../../modules/features/system/ntp/ntp"
+  authenticate = true
+  authentication_keys = [
+    {
+      number          = 1
+      md5             = "044F0E151B"
+      encryption_type = 7
+    }
+  ]
+  master         = true
+  master_stratum = 3
+}
+
+module "logging" {
   source            = "../../modules/features/system/logging/logging"
   buffered_severity = "informational"
   origin_id_type    = "hostname"
@@ -407,6 +421,7 @@ module "logging" {
     module.vrf,
   ]
 }
+
 module "logging_host_vrf" {
   source = "../../modules/features/system/logging/ipv4_host_vrf"
   hosts = {
