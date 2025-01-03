@@ -61,7 +61,7 @@ module "eth" {
     }
     "GigabitEthernet3.10" : {
       shutdown                    = false
-      description                 = "SUB-IF TEST"
+      description                 = "SUB IF TEST"
       encapsulation_dot1q_vlan_id = 10
     }
   }
@@ -393,18 +393,20 @@ module "addrf_ipv4u_vrf_neig" {
 }
 
 module "ntp" {
-  source       = "../../modules/features/system/ntp/ntp"
-  authenticate = true
+  source               = "../../modules/features/system/ntp/ntp"
+  authenticate         = true
+  trap_source_loopback = 2
   authentication_keys = [
     {
       number          = 1
-      md5             = "044F0E151B"
+      md5             = "09584B1A0D"
       encryption_type = 7
     }
   ]
   master         = true
   master_stratum = 3
 }
+
 
 module "logging" {
   source            = "../../modules/features/system/logging/logging"
@@ -469,7 +471,6 @@ module "snmp_grp" {
   depends_on = [module.snmp]
 }
 
-
 module "snmp_usr" {
   source = "../../modules/features/system/snmp/snmp_usr"
   usrs = {
@@ -489,9 +490,8 @@ module "snmp_usr" {
   ]
 }
 
-
 resource "iosxe_save_config" "wr_mem" {
-  save = false
+  save = true
 }
 
 output "test" {

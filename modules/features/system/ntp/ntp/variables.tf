@@ -32,12 +32,12 @@ variable "serve_only_acl" {
 variable "authentication_keys" {
   type = list(object({
     number          = number
-    md5             = string
-    hmac_sha1       = string
-    hmac_sha2_256   = string
-    sha1            = string
-    sha2            = string
-    encryption_type = number
+    md5             = optional(string)
+    hmac_sha1       = optional(string)
+    hmac_sha2_256   = optional(string)
+    sha1            = optional(string)
+    sha2            = optional(string)
+    encryption_type = optional(number)
   }))
   default = null
 }
@@ -54,12 +54,12 @@ variable "master_stratum" {
 
 variable "passive" {
   type    = bool
-  default = false
+  default = null
 }
 
 variable "update_calendar" {
   type    = bool
-  default = true
+  default = null
 }
 
 variable "trap_source_loopback" {
@@ -80,10 +80,10 @@ variable "trap_source_vlan" {
 variable "servers" {
   type = list(object({
     ip_address = string
-    source     = string
-    key        = number
-    prefer     = bool
-    version    = number
+    source     = optional(string)
+    key        = optional(number)
+    prefer     = optional(bool)
+    version    = optional(number)
   }))
   default = null
 }
@@ -93,9 +93,9 @@ variable "server_vrfs" {
     name = string
     servers = list(object({
       ip_address = string
-      key        = number
-      prefer     = bool
-      version    = number
+      key        = optional(number)
+      prefer     = optional(bool)
+      version    = optional(number)
     }))
   }))
   default = null
@@ -104,10 +104,10 @@ variable "server_vrfs" {
 variable "peers" {
   type = list(object({
     ip_address = string
-    source     = string
-    key        = number
-    prefer     = bool
-    version    = number
+    source     = optional(string)
+    key        = optional(number)
+    prefer     = optional(bool)
+    version    = optional(number)
   }))
   default = null
 }
@@ -117,9 +117,9 @@ variable "peer_vrfs" {
     name = string
     peers = list(object({
       ip_address = string
-      key        = number
-      prefer     = bool
-      version    = number
+      key        = optional(number)
+      prefer     = optional(bool)
+      version    = optional(number)
     }))
   }))
   default = null

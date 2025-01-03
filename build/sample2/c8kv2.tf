@@ -242,6 +242,30 @@ module "addrf_ipv4u_vrf_neig" {
   depends_on = [module.addrf_ipv4_vrf]
 }
 
+module "ntp" {
+  source               = "../../modules/features/system/ntp/ntp"
+  authenticate         = true
+  trap_source_loopback = 2
+  authentication_keys = [
+    {
+      number          = 1
+      md5             = "09584B1A0D"
+      encryption_type = 7
+    }
+  ]
+  server_vrfs = [
+    {
+      name = "vrf_2"
+      servers = [
+        {
+          ip_address = "10.2.1.1"
+          key        = 1
+        }
+      ]
+    }
+  ]
+}
+
 resource "iosxe_save_config" "wr_mem" {
   save = false
 }
