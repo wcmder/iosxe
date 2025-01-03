@@ -392,7 +392,7 @@ module "addrf_ipv4u_vrf_neig" {
   depends_on = [module.addrf_ipv4_vrf]
 }
 
-module "logging" {
+module "ntp" {
   source       = "../../modules/features/system/ntp/ntp"
   authenticate = true
   authentication_keys = [
