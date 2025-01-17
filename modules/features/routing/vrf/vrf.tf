@@ -11,7 +11,7 @@ terraform {
 
 resource "iosxe_vrf" "vrf" {
   for_each            = var.vrf
-  name                = each.key
+  name                = each.value.name
   description         = each.value.description
   rd                  = each.value.rd
   address_family_ipv4 = each.value.addr_family_ipv4

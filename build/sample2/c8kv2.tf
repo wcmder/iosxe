@@ -31,12 +31,14 @@ module "service" {
 module "vrf" {
   source = "../../modules/features/routing/vrf"
   vrf = {
-    vrf_1 : {
+    1 : {
+      name             = module.org.info.global.vrf_ulay
       rd               = "1:1"
       addr_family_ipv4 = true
       addr_family_ipv6 = true
     }
-    vrf_2 : {
+    2 : {
+      name             = module.org.info.global.vrf_prod
       rd               = "2:1"
       addr_family_ipv4 = true
       addr_family_ipv6 = true
@@ -95,7 +97,7 @@ module "tun" {
 resource "iosxe_cli" "tunnel_vrf" {
   cli        = <<-EOT
   interface Tunnel2
-  tunnel vrf vrf_1
+  tunnel vrf ULAY
   EOT
   depends_on = [module.tun]
 }
@@ -131,7 +133,10 @@ module "ikev2_policy" {
       ]
     }
   }
-  depends_on = [module.ikev2_proposal]
+  depends_on = [
+    module.ikev2_proposal,
+    module.vrf
+  ]
 }
 
 # ikev2 keyrings - match remote id - ip, fqdn
@@ -170,7 +175,10 @@ module "ikev2_profile" {
       ]
     }
   }
-  depends_on = [module.ikev2_keyring]
+  depends_on = [
+    module.ikev2_keyring,
+    module.vrf
+  ]
 }
 
 # ipsec ts
@@ -211,10 +219,10 @@ module "addrf_ipv4_vrf" {
   asn    = module.org.info.device.c8kv2.asn
   vrfs = [
     {
-      name = "vrf_1"
+      name = module.org.info.global.vrf_ulay
     },
     {
-      name                                = "vrf_2"
+      name                                = module.org.info.global.vrf_prod
       ipv4_unicast_redistribute_connected = true
     }
   ]
@@ -224,14 +232,16 @@ module "addrf_ipv4_vrf" {
 module "addrf_ipv4u_vrf_neig" {
   source = "../../modules/features/routing/bgp/addrf_ipv4u_vrf_neig"
   neig = {
-    vrf_1 : {
+    1 : {
+      vrf                  = module.org.info.global.vrf_ulay
       asn                  = module.org.info.device.c8kv2.asn
       ip                   = module.org.info.device.c8kv1.g2.ip
       remote_as            = module.org.info.device.c8kv1.asn
       activate             = true
       soft_reconfiguration = "inbound"
     }
-    vrf_2 : {
+    2 : {
+      vrf                  = module.org.info.global.vrf_prod
       asn                  = module.org.info.device.c8kv2.asn
       ip                   = module.org.info.device.c8kv1.tu2.ip
       remote_as            = module.org.info.device.c8kv1.asn
@@ -255,7 +265,7 @@ module "ntp" {
   ]
   server_vrfs = [
     {
-      name = "vrf_2"
+      name = module.org.info.global.vrf_prod
       servers = [
         {
           ip_address = "10.2.1.1"

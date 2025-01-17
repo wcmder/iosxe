@@ -1,4 +1,4 @@
-# cli command for troubleshooting - monitor log profile restconf internal
+# troubleshooting command - monitor log profile restconf internal
 
 module "org" {
   source = "../../modules/org/"
@@ -36,12 +36,14 @@ module "service" {
 module "vrf" {
   source = "../../modules/features/routing/vrf"
   vrf = {
-    vrf_1 : {
+    1 : {
+      name             = module.org.info.global.vrf_ulay
       rd               = "1:1"
       addr_family_ipv4 = true
       addr_family_ipv6 = true
     }
-    vrf_2 : {
+    2 : {
+      name             = module.org.info.global.vrf_prod
       rd               = "2:1"
       addr_family_ipv4 = true
       addr_family_ipv6 = true
@@ -102,10 +104,19 @@ module "tun" {
   ]
 }
 
+# removing this DOES NOT affect the device config, use 'no x'
 resource "iosxe_cli" "tunnel_vrf" {
   cli        = <<-EOT
   interface Tunnel2
-  tunnel vrf vrf_1
+  tunnel vrf ULAY
+  EOT
+  depends_on = [module.tun]
+}
+
+# removing this DOES NOT affect the device config, use 'no x'
+resource "iosxe_cli" "logging_host" {
+  cli        = <<-EOT
+  logging host 1.1.1.2 vrf PROD
   EOT
   depends_on = [module.tun]
 }
@@ -113,7 +124,8 @@ resource "iosxe_cli" "tunnel_vrf" {
 module "static_rt_vrf" {
   source = "../../modules/features/routing/static_rt_vrf"
   vrf = {
-    vrf_1 : {
+    1 : {
+      vrf = module.org.info.global.vrf_ulay
       routes = [
         {
           prefix = "0.0.0.0"
@@ -231,7 +243,10 @@ module "ikev2_policy" {
       ]
     }
   }
-  depends_on = [module.ikev2_proposal]
+  depends_on = [
+    module.ikev2_proposal,
+    module.vrf
+  ]
 }
 
 # ikev2 keyrings - match remote id - ip, fqdn
@@ -270,7 +285,10 @@ module "ikev2_profile" {
       ]
     }
   }
-  depends_on = [module.ikev2_keyring]
+  depends_on = [
+    module.ikev2_keyring,
+    module.vrf
+  ]
 }
 
 # ipsec ts
@@ -321,7 +339,7 @@ module "bgp_neig" {
 module "addrf_ipv4" {
   source = "../../modules/features/routing/bgp/addrf_ipv4"
   asn    = module.org.info.device.c8kv1.asn
-  ipv4_unicast_aggregate_addresses = [
+  ipv4_unicast_aggregate_addresses = [ # TEST ONLY
     {
       ipv4_address = "10.0.0.0"
       ipv4_mask    = "255.255.0.0"
@@ -348,7 +366,7 @@ module "addrf_ipv4_vrf" {
   asn    = module.org.info.device.c8kv1.asn
   vrfs = [
     {
-      name                                = "vrf_1"
+      name                                = module.org.info.global.vrf_ulay
       ipv4_unicast_redistribute_connected = true
       ipv4_unicast_aggregate_addresses = [
         {
@@ -358,7 +376,7 @@ module "addrf_ipv4_vrf" {
       ]
     },
     {
-      name                                = "vrf_2"
+      name                                = module.org.info.global.vrf_prod
       ipv4_unicast_redistribute_connected = true
       ipv4_unicast_aggregate_addresses = [
         {
@@ -374,14 +392,16 @@ module "addrf_ipv4_vrf" {
 module "addrf_ipv4u_vrf_neig" {
   source = "../../modules/features/routing/bgp/addrf_ipv4u_vrf_neig"
   neig = {
-    vrf_1 : {
+    1 : {
+      vrf                  = module.org.info.global.vrf_ulay
       asn                  = module.org.info.device.c8kv1.asn
       ip                   = module.org.info.device.c8kv2.g2.ip
       remote_as            = module.org.info.device.c8kv2.asn
       activate             = true
       soft_reconfiguration = "inbound"
     }
-    vrf_2 : {
+    2 : {
+      vrf                  = module.org.info.global.vrf_prod
       asn                  = module.org.info.device.c8kv1.asn
       ip                   = module.org.info.device.c8kv2.tu2.ip
       remote_as            = module.org.info.device.c8kv2.asn
@@ -410,7 +430,7 @@ module "ntp" {
 
 module "logging" {
   source            = "../../modules/features/system/logging/logging"
-  buffered_severity = "informational"
+  buffered_severity = "debugging"
   origin_id_type    = "hostname"
   source_interfaces_vrf = [
     {
@@ -424,6 +444,8 @@ module "logging" {
   ]
 }
 
+/*
+# id not match between config and state, requires 'replace' everytime
 module "logging_host_vrf" {
   source = "../../modules/features/system/logging/ipv4_host_vrf"
   hosts = {
@@ -434,9 +456,10 @@ module "logging_host_vrf" {
   }
   depends_on = [module.vrf]
 }
+*/
 
-module "snmp" {
-  source   = "../../modules/features/system/snmp/snmp"
+module "snmp_srv" {
+  source   = "../../modules/features/system/snmp/snmp_srv"
   contact  = "Wallace Der"
   location = "virtual"
   contexts = [
@@ -468,9 +491,10 @@ module "snmp_grp" {
       ]
     }
   }
-  depends_on = [module.snmp]
 }
 
+/*
+# id not match between config and state, requires 'replace' everytime
 module "snmp_usr" {
   source = "../../modules/features/system/snmp/snmp_usr"
   usrs = {
@@ -489,9 +513,10 @@ module "snmp_usr" {
     module.snmp_grp,
   ]
 }
+*/
 
 resource "iosxe_save_config" "wr_mem" {
-  save = true
+  save = false
 }
 
 output "test" {

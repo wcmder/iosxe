@@ -2,6 +2,7 @@ variable "neig" {
   type = map(object({
     asn                         = string
     ip                          = string
+    vrf                         = string
     delete_mode                 = optional(string)
     version                     = optional(number)
     shutdown                    = optional(bool)

@@ -192,7 +192,7 @@ variable "source_interface_traps_loopback" {
 
 variable "ifindex_persist" {
   type    = bool
-  default = null
+  default = true
 }
 
 variable "enable_informs" {
@@ -467,7 +467,7 @@ variable "enable_traps_isis" {
 
 variable "enable_traps_license" {
   type    = bool
-  default = true
+  default = null
 }
 
 variable "enable_traps_local_auth" {

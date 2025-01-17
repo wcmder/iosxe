@@ -13,7 +13,7 @@ resource "iosxe_bgp_ipv4_unicast_vrf_neighbor" "neig" {
   for_each                                  = var.neig
   asn                                       = each.value.asn
   ip                                        = each.value.ip
-  vrf                                       = each.key
+  vrf                                       = each.value.vrf
   delete_mode                               = each.value.delete_mode
   version                                   = each.value.version
   shutdown                                  = each.value.shutdown

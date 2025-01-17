@@ -11,6 +11,6 @@ terraform {
 
 resource "iosxe_static_route_vrf" "static" {
   for_each = var.vrf
-  vrf      = each.key
+  vrf      = each.value.vrf
   routes   = each.value.routes
 }

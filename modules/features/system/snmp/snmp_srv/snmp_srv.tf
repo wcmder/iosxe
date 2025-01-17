@@ -49,7 +49,7 @@ resource "iosxe_snmp_server" "snmp_server" {
   source_interface_traps_vlan                      = var.source_interface_traps_vlan
   source_interface_traps_loopback                  = var.source_interface_traps_loopback
 
-  ifindex_persist                              = var.ifindex_persist # BUG
+  ifindex_persist                              = var.ifindex_persist # not supported in 17.9, but works in 17.12
   enable_informs                               = var.enable_informs
   enable_logging_getop                         = var.enable_logging_getop
   enable_logging_setop                         = var.enable_logging_setop
@@ -104,7 +104,7 @@ resource "iosxe_snmp_server" "snmp_server" {
   enable_traps_ipsec_tunnel_stop               = var.enable_traps_ipsec_tunnel_stop
   enable_traps_ipsla                           = var.enable_traps_ipsla
   enable_traps_isis                            = var.enable_traps_isis
-  enable_traps_license                         = var.enable_traps_license
+  enable_traps_license                         = var.enable_traps_license # not supported in 17.12
   enable_traps_local_auth                      = var.enable_traps_local_auth
   enable_traps_mac_notification_change         = var.enable_traps_mac_notification_change
   enable_traps_mac_notification_move           = var.enable_traps_mac_notification_move

@@ -1,6 +1,7 @@
 
 variable "vrf" {
   type = map(object({
+    name             = string
     description      = optional(string)
     rd               = optional(string)
     addr_family_ipv4 = optional(bool)

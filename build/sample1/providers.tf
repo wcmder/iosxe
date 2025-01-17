@@ -5,7 +5,7 @@ provider "iosxe" {
   password = "C1sco12345"
   #url      = "https://10.10.20.48"
   #url = "https://devnetsandboxiosxe.cisco.com"
-  url = "https://192.168.1.152"
+  url = "https://192.168.1.167"
 }
 
 

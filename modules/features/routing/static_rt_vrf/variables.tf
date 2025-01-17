@@ -1,6 +1,7 @@
 
 variable "vrf" {
   type = map(object({
+    vrf = string
     routes = list(object({
       prefix = string
       mask   = string
