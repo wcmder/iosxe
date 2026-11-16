@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_crypto_ikev2_profile" "ikev2_profile" {
+  device                          = var.device
   for_each                        = var.profiles == null ? {} : var.profiles
   name                            = each.key
   delete_mode                     = each.value.delete_mode

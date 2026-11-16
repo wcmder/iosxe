@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_route_map" "rmap" {
+  device   = var.device
   for_each = var.rmaps == null ? {} : var.rmaps
   name     = each.value.name
   entries  = each.value.entries

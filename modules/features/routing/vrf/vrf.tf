@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_vrf" "vrf" {
+  device              = var.device
   for_each            = var.vrf == null ? {} : var.vrf
   name                = each.value.name
   description         = each.value.description

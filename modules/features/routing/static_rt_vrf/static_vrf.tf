@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_static_routes_vrf" "static" {
+  device   = var.device
   for_each = var.vrf == null ? {} : var.vrf
   vrf      = each.value.vrf
   routes   = each.value.routes

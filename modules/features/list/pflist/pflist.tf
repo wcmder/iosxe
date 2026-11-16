@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_prefix_list" "pflist" {
+  device                  = var.device
   for_each                = var.lists == null ? {} : var.lists
   prefix_list_description = each.value.prefix_list_description
   prefixes                = each.value.prefixes

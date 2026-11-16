@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_interface_port_channel_subinterface" "po_sub" {
+  device          = var.device
   for_each        = var.po_sub == null ? {} : var.po_sub
   delete_mode     = each.value.delete_mode
   name            = each.key

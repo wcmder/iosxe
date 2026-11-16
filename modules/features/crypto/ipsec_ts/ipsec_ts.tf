@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_crypto_ipsec_transform_set" "ipsec_ts" {
+  device      = var.device
   for_each    = var.tsets == null ? {} : var.tsets
   name        = each.key
   esp         = each.value.esp

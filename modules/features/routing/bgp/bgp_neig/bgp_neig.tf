@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_bgp_neighbor" "neig" {
+  device                                    = var.device
   for_each                                  = var.neig == null ? {} : var.neig
   asn                                       = each.value.asn
   ip                                        = each.value.ip

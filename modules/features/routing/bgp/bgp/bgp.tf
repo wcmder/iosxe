@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_bgp" "bgp" {
+  device               = var.device
   asn                  = var.asn
   default_ipv4_unicast = var.default_ipv4_unicast
   delete_mode          = var.delete_mode

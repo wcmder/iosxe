@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_username" "username" {
+  device            = var.device
   for_each          = var.usernames == null ? {} : var.usernames
   name              = each.key
   privilege         = each.value.privilege

@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_crypto_ikev2_policy" "ikev2_policy" {
+  device                 = var.device
   for_each               = var.policies == null ? {} : var.policies
   name                   = each.key
   match_address_local_ip = each.value.match_addr_local_ips

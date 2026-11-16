@@ -112,3 +112,75 @@ root's provider cache and lockfile. It does not initialize providers, plan, appl
 read routers, or change state. Validation checks schema compatibility; actual
 routing behavior, device YANG support, imports, and readback still need a reviewed
 plan and live verification on the intended router.
+
+## Multiple devices
+
+Every resource-owning feature module now accepts `device`, the name from the
+provider's `devices` list. It defaults to null for existing single-host callers.
+The four input-builder modules do not take a device because they perform no writes.
+
+The current lab reads its provider inventory from `module.org.info.device`.
+Each inventory entry in `modules/org2/info.tf` needs a `host`, `hostname`, and
+`g1`/`g2`/`g3` configuration. Its map key (currently `d1`) is the stable provider
+device name and module instance key; the hostname may differ. Add another complete
+entry such as `d2` with its actual management address and interface addresses.
+
+```hcl
+provider "iosxe" {
+  devices = [for name, router in module.org.info.device : {
+    name = name
+    host = router.host
+  }]
+  # Existing credentials apply to every device in this provider.
+}
+
+module "system" {
+  for_each = module.org.info.device
+  source   = "../../modules/features/system/system"
+  device   = each.key
+  hostname = each.value.hostname
+}
+```
+
+Interface, user, CDP, service, and VRF modules follow the same pattern. The lab
+currently applies the same local-user and VRF settings to every inventory device.
+The on-demand save action selects each device and runs only when explicitly
+invoked; normal applies do not save startup configuration. All routers in one provider use the same credentials; use separate
+provider configurations for routers requiring different credentials.
+
+`build/versa-lab1/moved.tf` maps the previous singleton modules to their `d1` instances.
+A `removed` block releases the old save resource from state with `destroy = false`;
+the replacement action does not have resource state. Keep `d1` bound to the original physical router. These
+blocks preserve Terraform addresses; inspect the plan for provider-level device
+identity changes or replacement requirements before applying. They do not perform
+the separate cross-type 0.5.x migrations described above.
+
+A synthetic two-router plan can be checked without router connections:
+
+```sh
+terraform -chdir=build/versa-lab1 test
+```
+
+The test uses a mock provider and overrides only the inventory module. It verifies
+the two module instances, not live device behavior or save-action execution.
+
+## Save only when requested
+
+The current lab uses an `iosxe_save_config` action, with no automatic trigger.
+Provider auto-commit remains at its default (`true`): normal applies update running
+configuration. To persist a router's running configuration after reviewing and
+applying changes, invoke its save action explicitly from `build/versa-lab1`:
+
+```sh
+terraform apply
+terraform plan -invoke='action.iosxe_save_config.wr_mem["d1"]'
+terraform apply -invoke='action.iosxe_save_config.wr_mem["d1"]'
+```
+
+The invoke operation runs only the selected action; it does not apply pending
+configuration edits. Substitute another inventory key to save that router. Omit
+the invocation when you do not want to save. The action saves the router's entire
+running configuration, including changes made outside Terraform.
+
+`iosxe_commit` is for candidate-to-running commits and can additionally save startup
+configuration. It is unnecessary for this lab's automatic commit mode.

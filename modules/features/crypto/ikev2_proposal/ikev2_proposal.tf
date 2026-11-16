@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_crypto_ikev2_proposal" "ikev2_proposal" {
+  device                 = var.device
   for_each               = var.proposals == null ? {} : var.proposals
   name                   = each.key
   encryption_aes_cbc_128 = each.value.encryption_aes_cbc_128

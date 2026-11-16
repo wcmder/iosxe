@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_service" "service" {
+  device                                  = var.device
   pad                                     = var.pad
   password_encryption                     = var.password_encryption
   password_recovery                       = var.password_recovery

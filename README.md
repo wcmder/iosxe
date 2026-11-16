@@ -27,7 +27,8 @@ from the Terraform host on TCP port 830. Use an account with the necessary
 privileges (privilege 15 for this lab); if AAA is enabled, ensure it permits the
 account's NETCONF access.
 
-Set the provider host to an IP address or hostname, without an HTTP/HTTPS scheme:
+For a single device, set the provider host to an IP address or hostname, without
+an HTTP/HTTPS scheme:
 
 ```hcl
 provider "iosxe" {
@@ -35,6 +36,11 @@ provider "iosxe" {
   # Supply the configured account credentials separately.
 }
 ```
+
+The current `versa-lab1` root instead builds the provider `devices` list from
+`modules/org2/info.tf`. Each entry has a management `host` and its own interface
+settings. See [multiple-device setup](modules/features/README.md#multiple-devices)
+for adding routers and the state-address migration.
 
 ### Older RESTCONF samples only
 
@@ -78,3 +84,16 @@ If you want to learn more about creating good readme files then refer the follow
 - [ASP.NET Core](https://github.com/aspnet/Home)
 - [Visual Studio Code](https://github.com/Microsoft/vscode)
 - [Chakra Core](https://github.com/Microsoft/ChakraCore)
+
+## Optional configuration save
+
+Normal lab applies update running configuration. Save to startup configuration
+only when ready by explicitly invoking the action from `build/versa-lab1`:
+
+```sh
+terraform apply -invoke='action.iosxe_save_config.wr_mem["d1"]'
+```
+
+Replace `d1` with the inventory key of the router to save. This invocation runs
+only the save action, so apply desired configuration changes first. Skip the
+invocation to leave startup configuration unchanged.

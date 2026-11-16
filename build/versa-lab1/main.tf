@@ -3,7 +3,9 @@ module "org" {
 }
 
 module "user" {
-  source = "../../modules/features/aaa/usr"
+  for_each = module.org.info.device
+  device   = each.key
+  source   = "../../modules/features/aaa/usr"
   usernames = {
     wder : {
       secret            = "$14$FMQD$laPJm4.svoLOYU$GtHeW3P1PWjCdxlBY5fCFSHaF8vmMVWfMLcX3NyIpWU" # test123
@@ -14,20 +16,28 @@ module "user" {
 }
 
 module "system" {
+  for_each = module.org.info.device
+  device   = each.key
   source   = "../../modules/features/system/system"
-  hostname = module.org.info.device.d1.hostname
+  hostname = each.value.hostname
 }
 
 module "cdp" {
-  source = "../../modules/features/system/cdp"
+  for_each = module.org.info.device
+  device   = each.key
+  source   = "../../modules/features/system/cdp"
 }
 
 module "service" {
-  source = "../../modules/features/system/service"
+  for_each = module.org.info.device
+  device   = each.key
+  source   = "../../modules/features/system/service"
 }
 
 module "vrf" {
-  source = "../../modules/features/routing/vrf"
+  for_each = module.org.info.device
+  device   = each.key
+  source   = "../../modules/features/routing/vrf"
   vrf = {
     1 : {
       name             = module.org.info.global.vrf_ulay
@@ -39,28 +49,30 @@ module "vrf" {
 }
 
 module "eth" {
-  source = "../../modules/features/interface/eth"
+  for_each = module.org.info.device
+  device   = each.key
+  source   = "../../modules/features/interface/eth"
   eth = {
     GigabitEthernet1 : {
       shutdown       = false
-      description    = module.org.info.device.d1.g1.des
-      vrf_forwarding = module.org.info.device.d1.g1.vrf
-      ipv4_addr      = module.org.info.device.d1.g1.ip
-      ipv4_addr_mask = module.org.info.device.d1.g1.mask
+      description    = each.value.g1.des
+      vrf_forwarding = each.value.g1.vrf
+      ipv4_addr      = each.value.g1.ip
+      ipv4_addr_mask = each.value.g1.mask
     }
     GigabitEthernet2 : {
       shutdown       = false
-      description    = module.org.info.device.d1.g2.des
-      vrf_forwarding = module.org.info.device.d1.g2.vrf
-      ipv4_addr      = module.org.info.device.d1.g2.ip
-      ipv4_addr_mask = module.org.info.device.d1.g2.mask
+      description    = each.value.g2.des
+      vrf_forwarding = each.value.g2.vrf
+      ipv4_addr      = each.value.g2.ip
+      ipv4_addr_mask = each.value.g2.mask
     }
     GigabitEthernet3 : {
       shutdown       = false
-      description    = module.org.info.device.d1.g3.des
-      vrf_forwarding = module.org.info.device.d1.g3.vrf
-      ipv4_addr      = module.org.info.device.d1.g3.ip
-      ipv4_addr_mask = module.org.info.device.d1.g3.mask
+      description    = each.value.g3.des
+      vrf_forwarding = each.value.g3.vrf
+      ipv4_addr      = each.value.g3.ip
+      ipv4_addr_mask = each.value.g3.mask
     }
 
   }
@@ -68,6 +80,11 @@ module "eth" {
 }
 
 
-resource "iosxe_save_config" "wr_mem" {
-  save = true
+# Save only when explicitly invoked; ordinary applies do not trigger this action.
+action "iosxe_save_config" "wr_mem" {
+  for_each = module.org.info.device
+
+  config {
+    device = each.key
+  }
 }

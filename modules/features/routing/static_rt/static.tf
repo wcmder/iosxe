@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_static_route" "static" {
+  device    = var.device
   for_each  = var.static == null ? {} : var.static
   prefix    = each.value.prefix
   mask      = each.value.mask

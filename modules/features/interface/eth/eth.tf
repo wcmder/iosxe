@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_interface_ethernet" "eth" {
+  device          = var.device
   for_each        = var.eth == null ? {} : var.eth
   type            = regex("(\\D+)(\\d.*)", each.key)[0]
   name            = regex("(\\D+)(\\d.*)", each.key)[1]

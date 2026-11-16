@@ -9,6 +9,7 @@ locals {
 locals {
   devices = {
     "d1" = {
+      host     = "172.16.1.115"
       hostname = "cisco-internet"
       g1 = {
         vrf  = local.global.vrf_ulay

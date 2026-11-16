@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_access_list_extended" "acl_ext" {
+  device   = var.device
   for_each = var.acls == null ? {} : var.acls
   name     = each.value.name
   entries  = each.value.entries

@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_snmp_server" "snmp_server" {
+  device           = var.device
   users            = var.users
   groups           = var.groups
   delete_mode      = var.delete_mode

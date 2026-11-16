@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_system" "system" {
+  device                      = var.device
   hostname                    = var.hostname
   ip_domain_name              = var.ip_domain_name
   ip_domain_lookup            = var.ip_domain_lookup

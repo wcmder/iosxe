@@ -41,3 +41,9 @@ variable "ipv4_unicast_redistribute_static" {
   type    = bool
   default = false
 }
+
+variable "device" {
+  description = "Device name from the IOS XE provider devices inventory; null uses the default host."
+  type        = string
+  default     = null
+}

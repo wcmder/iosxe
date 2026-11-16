@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_logging" "logging" {
+  device                   = var.device
   ipv4_vrf_hosts_transport = var.ipv4_vrf_hosts_transport
   ipv4_hosts_transport     = var.ipv4_hosts_transport
   buffered_severity        = var.buffered_severity

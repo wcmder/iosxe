@@ -22,3 +22,9 @@ variable "proposals" {
     prf_sha512             = optional(bool)
   }))
 }
+
+variable "device" {
+  description = "Device name from the IOS XE provider devices inventory; null uses the default host."
+  type        = string
+  default     = null
+}

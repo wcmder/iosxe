@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_bgp_address_family_ipv4" "addrf_ipv4" {
+  device                              = var.device
   asn                                 = var.asn
   af_name                             = var.af_name
   delete_mode                         = var.delete_mode

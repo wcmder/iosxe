@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_cdp" "cdp" {
+  device          = var.device
   holdtime        = var.holdtime
   timer           = var.timer
   run             = var.run

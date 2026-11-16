@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_as_path_access_list" "as_path" {
+  device   = var.device
   for_each = var.as_paths == null ? {} : var.as_paths
   name     = each.value.name
   entries  = each.value.entries

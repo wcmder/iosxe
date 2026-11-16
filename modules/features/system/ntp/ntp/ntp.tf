@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_ntp" "ntp" {
+  device                      = var.device
   authenticate                = var.authenticate
   logging                     = var.logging
   access_group_peer_acl       = var.peer_acl

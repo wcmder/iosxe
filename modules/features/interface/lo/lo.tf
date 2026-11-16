@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_interface_loopback" "lo" {
+  device          = var.device
   for_each        = var.lo == null ? {} : var.lo
   name            = each.key
   description     = each.value.description

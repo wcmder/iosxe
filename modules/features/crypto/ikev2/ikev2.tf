@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_crypto_ikev2" "ikev2" {
+  device             = var.device
   delete_mode        = var.delete_mode
   nat_keepalive      = var.nat_keepalive
   dpd                = var.dpd

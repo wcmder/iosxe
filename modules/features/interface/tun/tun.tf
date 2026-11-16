@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_interface_tunnel" "tun" {
+  device      = var.device
   for_each    = var.tun == null ? {} : var.tun
   delete_mode = each.value.delete_mode
 

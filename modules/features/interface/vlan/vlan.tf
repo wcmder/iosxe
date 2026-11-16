@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_interface_vlan" "vlan" {
+  device          = var.device
   for_each        = var.vlan == null ? {} : var.vlan
   name            = each.key
   delete_mode     = each.value.delete_mode

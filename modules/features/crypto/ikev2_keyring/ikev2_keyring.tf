@@ -10,6 +10,7 @@ terraform {
 }
 
 resource "iosxe_crypto_ikev2_keyring" "ikev2_keyring" {
+  device   = var.device
   for_each = var.keyrings == null ? {} : var.keyrings
   name     = each.key
   peers    = each.value.peers
