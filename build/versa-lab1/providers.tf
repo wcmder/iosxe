@@ -3,9 +3,7 @@
 provider "iosxe" {
   username = "admin"
   password = "SDlab!2345@eve"
-  #url      = "https://10.10.20.48"
-  #url = "https://devnetsandboxiosxe.cisco.com"
-  devices = [for name, router in module.org.info.device : { name = name, host = router.host }]
+  devices  = [for name, router in module.org.info.device : { name = name, host = router.host }]
 }
 
 
