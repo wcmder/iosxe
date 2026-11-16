@@ -1,15 +1,17 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_snmp_server" "snmp_server" {
+  users            = var.users
+  groups           = var.groups
   delete_mode      = var.delete_mode
   system_shutdown  = var.system_shutdown
   chassis_id       = var.chassis_id

@@ -56,6 +56,7 @@ variable "tun" {
     crypto_ipsec_df_bit             = optional(string)
     tunnel_dest_ipv4                = optional(string)
     tunnel_src                      = optional(string)
+    tunnel_vrf                      = optional(string)
     tunnel_mode_ipsec_ipv4          = optional(bool)
     tunnel_protection_ipsec_profile = optional(string)
   }))

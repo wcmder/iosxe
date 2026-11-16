@@ -1,10 +1,10 @@
 terraform {
-  required_version = ">=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }

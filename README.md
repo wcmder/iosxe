@@ -65,6 +65,9 @@ terraform validate
 terraform plan
 ```
 
+See [feature modules and the 1.2.0 migration notes](modules/features/README.md)
+for changed inputs, consolidated logging/SNMP resources, and offline validation.
+
 # Build and Test
 TODO: Describe and show how to build your code and run the tests.
 

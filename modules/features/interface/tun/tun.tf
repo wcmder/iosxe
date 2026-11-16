@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_interface_tunnel" "tun" {
-  for_each    = var.tun
+  for_each    = var.tun == null ? {} : var.tun
   delete_mode = each.value.delete_mode
 
   name            = each.key
@@ -52,6 +52,8 @@ resource "iosxe_interface_tunnel" "tun" {
 
   crypto_ipsec_df_bit = each.value.crypto_ipsec_df_bit
 
+  tunnel_vrf                      = each.value.tunnel_vrf
+  ipv6_address_autoconfig_default = each.value.ipv6_address_autoconfig_default
   tunnel_destination_ipv4         = each.value.tunnel_dest_ipv4
   tunnel_source                   = each.value.tunnel_src
   tunnel_mode_ipsec_ipv4          = each.value.tunnel_mode_ipsec_ipv4

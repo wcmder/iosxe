@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_username" "username" {
-  for_each          = var.usernames
+  for_each          = var.usernames == null ? {} : var.usernames
   name              = each.key
   privilege         = each.value.privilege
   description       = each.value.description

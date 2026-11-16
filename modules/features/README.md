@@ -1,0 +1,114 @@
+# IOS XE feature modules — provider 1.2.0
+
+All 41 feature modules require `CiscoDevNet/iosxe = 1.2.0` and Terraform
+`>= 1.17.2`, matching the runtime selected and validated for this lab. This migration was checked against the installed 1.2.0 provider schema;
+it has not been applied to routers as part of this change.
+
+Provider 1.2.0 uses NETCONF over SSH. Configure `host` without an `https://`
+prefix, enable `netconf-yang`, and allow TCP 830. Older sample roots still use
+legacy provider settings and constraints; they must be migrated before reuse.
+See the [provider release](https://github.com/CiscoDevNet/terraform-provider-iosxe/releases/tag/v1.2.0)
+and the workspace [router prerequisites](../../README.md#router-prerequisites).
+
+## Input and resource changes
+
+| Module | Change |
+| --- | --- |
+| Every feature | Exact provider 1.2.0 constraint; optional null maps create no resource instances. |
+| `crypto/ipsec_profile` | Uses `set_ikev2_profile` instead of the removed long attribute name. |
+| `routing/bgp/bgp_neig`, `routing/bgp/addrf_ipv4u_vrf_neig` | Existing `update_source_loopback` input now accepts a number and maps to `update_source_interface_loopback`. |
+| BGP unicast neighbors | `soft_reconfiguration` is now passed through, including the VRF module; VRF `advertisement_interval` is also passed through. |
+| `routing/static_rt_vrf` | Resource becomes `iosxe_static_routes_vrf`. |
+| Both static-route modules | Use next-hop `distance` instead of `metric`. The former input was silently discarded by the new provider schema. |
+| `list/rmap` | Use `descriptions = [{ description = "comment" }]` instead of `description = "comment"` within each entry. |
+| `interface/tun` | Adds native `tunnel_vrf` and wires the existing `ipv6_address_autoconfig_default` input. |
+| `interface/vlan` | Removes unused `encapsulation_dot1q_vlan_id`; the VLAN interface resource has no corresponding attribute. |
+| `system/ntp/ntp` | Existing `trap_source_*` module inputs map to provider `source_*` attributes. Input names remain compatible. |
+| Logging host builders | Port numbers are required within each declared transport-port entry. |
+| SNMP users | Authentication password is required; the unused per-user `delete_mode` input is removed. |
+
+## Logging and SNMP consolidation
+
+The provider removed the individual logging-host and SNMP group/user resources.
+The existing helper directories remain available as **input builders only**:
+they perform no device operations. Pass their list outputs to one parent owner
+per device. Do not replace each removed resource with another copy of the parent
+resource: that would give multiple resources ownership of the same container.
+
+Logging host helpers keep their `hosts` map inputs and expose a `hosts` list:
+
+```hcl
+module "logging_host" {
+  source = "../../modules/features/system/logging/ipv4_host"
+  hosts = {
+    collector = {
+      ipv4_host           = "192.0.2.10"
+      transport_udp_ports = [{ port_number = 514 }]
+    }
+  }
+}
+
+module "logging" {
+  source               = "../../modules/features/system/logging/logging"
+  ipv4_hosts_transport = module.logging_host.hosts
+  # ipv4_vrf_hosts_transport = module.logging_host_vrf.hosts
+}
+```
+
+SNMP helpers keep `grps` and `usrs` map inputs and expose `groups` and `users`:
+
+```hcl
+module "snmp_srv" {
+  source = "../../modules/features/system/snmp/snmp_srv"
+  groups = module.snmp_grp.groups
+  users  = module.snmp_usr.users
+  # Keep contexts, views, and other SNMP settings in this same owner.
+}
+```
+
+Alternatively, pass typed lists directly to the parent modules and omit the
+builders. When builders are used, their outputs establish dependencies. Remove
+any old helper dependency on the parent module to avoid a dependency cycle.
+
+## Existing state and safe migration
+
+This is a breaking migration from 0.5.x resource schemas. Back up state privately
+and retain the old configuration and lockfile before upgrading. Existing sample
+roots pinned to 0.5.6 cannot consume these updated modules without changing their
+provider configuration and constraints.
+
+The removed logging/SNMP resources and the renamed VRF static-route resource
+require an explicit state migration. A normal apply may propose deletion of old
+addresses and creation of their replacements. Do not apply that plan blindly.
+Inventory the existing remote settings and state addresses, establish the single
+parent owner's complete desired configuration, and check the new resource's
+version-specific import contract before removing old ownership and importing
+replacement resources. A `moved` block or `state mv` alone does not prove that
+cross-type schemas and IDs are compatible. No state or router migration is
+performed by these module edits.
+
+Moving logging hosts or SNMP users/groups into a parent can broaden that
+resource's deletion scope. Review parent deletion behavior, nested lists, and
+unmanaged configuration before applying or destroying. Ensure that all hosts,
+groups, and users you intend to manage are included under the single owner.
+
+The native tunnel VRF field can replace the samples' `iosxe_cli` workaround.
+Removing that CLI resource alone does not undo its previous router commands;
+review the live tunnel configuration during migration.
+
+## Offline validation
+
+Initialize the current lab root with provider 1.2.0, then run from the workspace:
+
+```sh
+python3 scripts/validate_features.py
+terraform -chdir=build/versa-lab1 validate
+terraform fmt -check -recursive modules/features
+git diff --check
+```
+
+The script validates temporary copies of each module against the initialized
+root's provider cache and lockfile. It does not initialize providers, plan, apply,
+read routers, or change state. Validation checks schema compatibility; actual
+routing behavior, device YANG support, imports, and readback still need a reviewed
+plan and live verification on the intended router.

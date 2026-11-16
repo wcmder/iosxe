@@ -7,7 +7,7 @@ variable "neig" {
     shutdown                = optional(bool)
     description             = optional(string)
     remote_as               = optional(string)
-    update_source_loopback  = optional(string)
+    update_source_loopback  = optional(number)
     password                = optional(string)
     password_type           = optional(number)
     disable_connected_check = optional(bool)

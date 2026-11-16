@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_bgp_ipv4_unicast_vrf_neighbor" "neig" {
-  for_each                                  = var.neig
+  for_each                                  = var.neig == null ? {} : var.neig
   asn                                       = each.value.asn
   ip                                        = each.value.ip
   vrf                                       = each.value.vrf
@@ -19,7 +19,7 @@ resource "iosxe_bgp_ipv4_unicast_vrf_neighbor" "neig" {
   shutdown                                  = each.value.shutdown
   description                               = each.value.description
   remote_as                                 = each.value.remote_as
-  update_source_loopback                    = each.value.update_source_loopback
+  update_source_interface_loopback          = each.value.update_source_loopback
   activate                                  = each.value.activate
   password                                  = each.value.password
   password_type                             = each.value.password_type
@@ -48,4 +48,6 @@ resource "iosxe_bgp_ipv4_unicast_vrf_neighbor" "neig" {
   timers_keepalive_interval                 = each.value.timers_keepalive_interval
   timers_minimum_neighbor_hold              = each.value.timers_minimum_neighbor_hold
   route_maps                                = each.value.route_maps
+  advertisement_interval                    = each.value.advertisement_interval
+  soft_reconfiguration                      = each.value.soft_reconfiguration
 }

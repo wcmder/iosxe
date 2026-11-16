@@ -3,10 +3,10 @@ variable "rmaps" {
   type = map(object({
     name = string
     entries = list(object({
-      seq         = number
-      operation   = optional(string)
-      description = optional(string)
-      continue    = optional(bool)
+      seq          = number
+      operation    = optional(string)
+      descriptions = optional(list(object({ description = string })))
+      continue     = optional(bool)
 
       match_as_paths          = optional(list(number))
       match_local_preferences = optional(list(number))

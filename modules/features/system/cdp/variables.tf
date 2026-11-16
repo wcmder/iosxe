@@ -30,4 +30,3 @@ variable "tlv_lists" {
   }))
   default = null
 }
-

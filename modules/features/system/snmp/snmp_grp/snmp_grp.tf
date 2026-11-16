@@ -1,17 +1,15 @@
 terraform {
-  #required_version = "=1.7.2"
-
+  required_version = ">= 1.17.2"
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
-resource "iosxe_snmp_server_group" "snmp_grp" {
-  for_each    = var.grps
-  name        = each.value.name
-  v3_security = each.value.v3_security
+# Provider 1.2.0 manages these entries through the parent resource.
+# Pass this output to the logging or snmp_srv module; this module performs no writes.
+output "groups" {
+  value = var.grps == null ? null : [for key in sort(keys(var.grps)) : var.grps[key]]
 }
-

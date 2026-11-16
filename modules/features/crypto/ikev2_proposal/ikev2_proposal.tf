@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_crypto_ikev2_proposal" "ikev2_proposal" {
-  for_each               = var.proposals
+  for_each               = var.proposals == null ? {} : var.proposals
   name                   = each.key
   encryption_aes_cbc_128 = each.value.encryption_aes_cbc_128
   encryption_aes_cbc_192 = each.value.encryption_aes_cbc_192

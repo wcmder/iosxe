@@ -1,10 +1,10 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
@@ -19,13 +19,13 @@ resource "iosxe_ntp" "ntp" {
 
   authentication_keys = var.authentication_keys
 
-  master                       = var.master
-  master_stratum               = var.master_stratum
-  passive                      = var.passive
-  update_calendar              = var.update_calendar
-  trap_source_loopback         = var.trap_source_loopback
-  trap_source_gigabit_ethernet = var.trap_source_gigabit_ethernet
-  trap_source_vlan             = var.trap_source_vlan
+  master                  = var.master
+  master_stratum          = var.master_stratum
+  passive                 = var.passive
+  update_calendar         = var.update_calendar
+  source_loopback         = var.trap_source_loopback
+  source_gigabit_ethernet = var.trap_source_gigabit_ethernet
+  source_vlan             = var.trap_source_vlan
 
   servers     = var.servers
   server_vrfs = var.server_vrfs

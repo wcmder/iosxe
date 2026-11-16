@@ -87,3 +87,50 @@ variable "source_interfaces_vrf" {
   default = null
 }
 
+
+
+
+variable "ipv4_hosts_transport" {
+  type = list(object({
+    ipv4_host = string
+
+    transport_udp_ports = optional(list(object({
+      port_number = number
+    })))
+
+    transport_tcp_ports = optional(list(object({
+      port_number = number
+    })))
+
+    transport_tls_ports = optional(list(object({
+      port_number = number
+      profile     = optional(string)
+    })))
+
+  }))
+  default = null
+}
+
+
+
+
+variable "ipv4_vrf_hosts_transport" {
+  type = list(object({
+    ipv4_host = string
+    vrf       = string
+    transport_udp_ports = optional(list(object({
+      port_number = number
+    })))
+
+    transport_tcp_ports = optional(list(object({
+      port_number = number
+    })))
+
+    transport_tls_ports = optional(list(object({
+      port_number = number
+      profile     = optional(string)
+    })))
+
+  }))
+  default = null
+}

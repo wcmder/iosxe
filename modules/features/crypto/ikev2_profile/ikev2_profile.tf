@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_crypto_ikev2_profile" "ikev2_profile" {
-  for_each                        = var.profiles
+  for_each                        = var.profiles == null ? {} : var.profiles
   name                            = each.key
   delete_mode                     = each.value.delete_mode
   description                     = each.value.description

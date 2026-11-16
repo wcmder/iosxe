@@ -8,7 +8,7 @@ variable "vrf" {
       next_hops = list(object({
         next_hop  = string
         global    = optional(bool)
-        metric    = optional(number)
+        distance  = optional(number)
         name      = optional(string)
         permanent = optional(bool)
         tag       = optional(number)
@@ -16,4 +16,3 @@ variable "vrf" {
     }))
   }))
 }
-

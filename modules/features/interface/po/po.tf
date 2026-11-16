@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_interface_port_channel" "po" {
-  for_each        = var.po
+  for_each        = var.po == null ? {} : var.po
   delete_mode     = each.value.delete_mode
   name            = each.key
   description     = each.value.description

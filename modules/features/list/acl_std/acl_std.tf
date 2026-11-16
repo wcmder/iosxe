@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_access_list_standard" "acl_std" {
-  for_each = var.acls
+  for_each = var.acls == null ? {} : var.acls
   name     = each.value.name
   entries  = each.value.entries
 }

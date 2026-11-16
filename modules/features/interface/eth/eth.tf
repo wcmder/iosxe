@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_interface_ethernet" "eth" {
-  for_each        = var.eth
+  for_each        = var.eth == null ? {} : var.eth
   type            = regex("(\\D+)(\\d.*)", each.key)[0]
   name            = regex("(\\D+)(\\d.*)", each.key)[1]
   description     = each.value.description

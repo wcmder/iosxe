@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_community_list_standard" "comm_std" {
-  for_each       = var.lists
+  for_each       = var.lists == null ? {} : var.lists
   name           = each.value.name
   deny_entries   = each.value.deny_entries
   permit_entries = each.value.permit_entries

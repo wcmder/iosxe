@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_crypto_ikev2_keyring" "ikev2_keyring" {
-  for_each = var.keyrings
+  for_each = var.keyrings == null ? {} : var.keyrings
   name     = each.key
   peers    = each.value.peers
 }

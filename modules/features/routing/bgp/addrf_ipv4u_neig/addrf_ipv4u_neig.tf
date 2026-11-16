@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_bgp_ipv4_unicast_neighbor" "neig" {
-  for_each                    = var.neig
+  for_each                    = var.neig == null ? {} : var.neig
   asn                         = each.value.asn
   ip                          = each.value.ip
   default_originate           = each.value.default_originate
@@ -20,4 +20,5 @@ resource "iosxe_bgp_ipv4_unicast_neighbor" "neig" {
   route_maps                  = each.value.route_maps
   route_reflector_client      = each.value.route_reflector_client
   send_community              = each.value.send_community
+  soft_reconfiguration        = each.value.soft_reconfiguration
 }

@@ -1,16 +1,16 @@
 terraform {
-  #required_version = "=1.7.2"
+  required_version = ">= 1.17.2"
 
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=0.5.5"
+      version = "= 1.2.0"
     }
   }
 }
 
 resource "iosxe_crypto_ipsec_transform_set" "ipsec_ts" {
-  for_each    = var.tsets
+  for_each    = var.tsets == null ? {} : var.tsets
   name        = each.key
   esp         = each.value.esp
   esp_hmac    = each.value.esp_hmac
