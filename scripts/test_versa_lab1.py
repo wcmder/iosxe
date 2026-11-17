@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Check actual child-resource arguments from a synthetic two-router mock plan.
+
+Run from any directory with: python3 scripts/test_versa_lab1.py
+Requires an initialized build/versa-lab1. Never runs a live plan or apply.
+"""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import unittest
+
+
+class MultiDevicePlanTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        root = Path(__file__).resolve().parents[1] / 'build/versa-lab1'
+        terraform = shutil.which('terraform')
+        if not terraform:
+            raise RuntimeError('Terraform must be installed and on PATH.')
+        result = subprocess.run(
+            [terraform, 'test', '-filter=tests/multiple_devices.tftest.hcl', '-json', '-verbose'],
+            cwd=root, capture_output=True, text=True, timeout=120, check=False,
+        )
+        # Verbose plans contain the configured test resources, including secrets.
+        # Keep the payload in memory and report only specific nonsensitive fields.
+        events = [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+        if result.returncode:
+            raise RuntimeError('Terraform mock test failed; run terraform test in build/versa-lab1 for diagnostics.')
+        plans = [event['test_plan'] for event in events if event.get('type') == 'test_plan']
+        if len(plans) != 1:
+            raise RuntimeError('Expected exactly one mock plan.')
+        cls.resources = {
+            resource['address']: resource['change']['after']
+            for resource in plans[0]['resource_changes']
+            if resource.get('mode') == 'managed' and resource['change'].get('after') is not None
+        }
+        cls.types = {resource['address']: resource['type'] for resource in plans[0]['resource_changes']}
+
+    def test_required_resource_instances(self):
+        expected = set()
+        for device in ('d1', 'd2'):
+            for module, resource in (
+                ('cdp', 'iosxe_cdp.cdp'), ('service', 'iosxe_service.service'),
+                ('system', 'iosxe_system.system'), ('user', 'iosxe_username.username["wder"]'),
+                ('vrf', 'iosxe_vrf.vrf["1"]'),
+            ):
+                expected.add(f'module.{module}["{device}"].{resource}')
+            expected.update(
+                f'module.eth["{device}"].iosxe_interface_ethernet.eth["GigabitEthernet{port}"]'
+                for port in (1, 2, 3)
+            )
+        self.assertTrue(expected.issubset(self.resources), "Required router resources are missing.")
+
+    def test_every_resource_targets_its_own_device(self):
+        for address, attributes in self.resources.items():
+            with self.subTest(resource=address):
+                device = address.split('["', 1)[1].split('"', 1)[0]
+                self.assertEqual(attributes['device'], device)
+
+    def test_hostnames(self):
+        for number in (1, 2):
+            address = f'module.system["d{number}"].iosxe_system.system'
+            self.assertEqual(self.resources[address]['hostname'], f'test-router-{number}')
+
+    def test_interface_configuration(self):
+        for router in (1, 2):
+            for port in (1, 2, 3):
+                address = f'module.eth["d{router}"].iosxe_interface_ethernet.eth["GigabitEthernet{port}"]'
+                with self.subTest(resource=address):
+                    actual = self.resources[address]
+                    self.assertEqual(actual['type'], 'GigabitEthernet')
+                    self.assertEqual(actual['name'], str(port))
+                    self.assertIs(actual['shutdown'], False)
+                    self.assertEqual(actual['ipv4_address'], f'10.{router}.{port}.1')
+                    mask = '255.255.255.128' if (router, port) == (2, 1) else '255.255.255.0'
+                    self.assertEqual(actual['ipv4_address_mask'], mask)
+                    self.assertEqual(actual['vrf_forwarding'], 'TEST-ULAY')
+                    description = f'Test interface {port}' if router == 1 else f'Router 2 link {"ABC"[port - 1]}'
+                    self.assertEqual(actual['description'], description)
+
+    def test_vrf_configuration(self):
+        for device in ('d1', 'd2'):
+            actual = self.resources[f'module.vrf["{device}"].iosxe_vrf.vrf["1"]']
+            self.assertEqual(actual['name'], 'TEST-ULAY')
+            self.assertEqual(actual['rd'], '1:1')
+            self.assertIs(actual['address_family_ipv4'], True)
+            self.assertIs(actual['address_family_ipv6'], True)
+
+    def test_username_configuration(self):
+        for device in ('d1', 'd2'):
+            actual = self.resources[f'module.user["{device}"].iosxe_username.username["wder"]']
+            self.assertEqual(actual['name'], 'wder')
+            self.assertEqual(actual['privilege'], 15)
+            self.assertEqual(actual['secret_encryption'], '9')
+
+    def test_no_automatic_save_resource(self):
+        self.assertNotIn('iosxe_save_config', self.types.values())
+        self.assertNotIn('iosxe_commit', self.types.values())
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

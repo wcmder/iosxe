@@ -75,7 +75,20 @@ See [feature modules and the 1.2.0 migration notes](modules/features/README.md)
 for changed inputs, consolidated logging/SNMP resources, and offline validation.
 
 # Build and Test
-TODO: Describe and show how to build your code and run the tests.
+
+After initializing `build/versa-lab1`, run the mock-provider regression checks:
+
+```sh
+python3 scripts/test_versa_lab1.py
+```
+
+These check the actual planned resource arguments for two synthetic routers,
+including device targets, hostnames, interfaces, and VRFs. No router connections
+or configuration changes are made. For schema validation of every feature module:
+
+```sh
+python3 scripts/validate_features.py
+```
 
 # Contribute
 TODO: Explain how other users and developers can contribute to make your code better.

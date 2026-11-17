@@ -119,7 +119,7 @@ Every resource-owning feature module now accepts `device`, the name from the
 provider's `devices` list. It defaults to null for existing single-host callers.
 The four input-builder modules do not take a device because they perform no writes.
 
-The current lab reads its provider inventory from `module.org.info.device`.
+The lab reads its inventory directly from `module.org.info.device`.
 Each inventory entry in `modules/org2/info.tf` needs a `host`, `hostname`, and
 `g1`/`g2`/`g3` configuration. Its map key (currently `d1`) is the stable provider
 device name and module instance key; the hostname may differ. Add another complete
@@ -161,8 +161,20 @@ A synthetic two-router plan can be checked without router connections:
 terraform -chdir=build/versa-lab1 test
 ```
 
-The test uses a mock provider and overrides only the inventory module. It verifies
-the two module instances, not live device behavior or save-action execution.
+The Terraform test uses a mock provider and overrides only the inventory module.
+For deeper checks of the actual child-resource arguments in that mock plan, run:
+
+```sh
+python3 scripts/test_versa_lab1.py
+```
+
+The seven checks cover the required resource instances, device selection for every
+resource, hostnames, interface names/descriptions/IPs/masks/VRFs/shutdown flags,
+VRF configuration, local-user name/privilege/encryption type, and the absence of
+legacy automatic-save resources. Synthetic routers deliberately have different
+addresses, descriptions, and one subnet mask to catch copied values. The tests
+keep verbose plan data in memory and do not print credential values. They do not
+verify live device behavior or execute the save action.
 
 ## Save only when requested
 
