@@ -1,6 +1,6 @@
 # IOS XE feature modules — provider 1.2.0
 
-All 41 feature modules require `CiscoDevNet/iosxe = 1.2.0` and Terraform
+All 41 feature modules require `CiscoDevNet/iosxe >= 1.2.0` and Terraform
 `>= 1.17.2`, matching the runtime selected and validated for this lab. This migration was checked against the installed 1.2.0 provider schema;
 it has not been applied to routers as part of this change.
 
@@ -14,7 +14,7 @@ and the workspace [router prerequisites](../../README.md#router-prerequisites).
 
 | Module | Change |
 | --- | --- |
-| Every feature | Exact provider 1.2.0 constraint; optional null maps create no resource instances. |
+| Every feature | Provider >= 1.2.0 constraint; optional null maps create no resource instances. |
 | `crypto/ipsec_profile` | Uses `set_ikev2_profile` instead of the removed long attribute name. |
 | `routing/bgp/bgp_neig`, `routing/bgp/addrf_ipv4u_vrf_neig` | Existing `update_source_loopback` input now accepts a number and maps to `update_source_interface_loopback`. |
 | BGP unicast neighbors | `soft_reconfiguration` is now passed through, including the VRF module; VRF `advertisement_interval` is also passed through. |
