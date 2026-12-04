@@ -9,6 +9,8 @@ variables {
     "d1" : {
       "host" : "192.0.2.1",
       "hostname" : "test-router-1",
+      static_routes     = null
+      static_routes_vrf = null
       interfaces = {
         GigabitEthernet1 : {
           "des" : "Test interface 1",
@@ -30,6 +32,28 @@ variables {
     "d2" : {
       "host" : "192.0.2.2",
       "hostname" : "test-router-2",
+      static_routes = {
+        default = {
+          prefix   = "0.0.0.0"
+          mask     = "0.0.0.0"
+          next_hop = "192.0.2.254", distance = 5
+        }
+        remote = {
+          prefix   = "198.51.100.0"
+          mask     = "255.255.255.0"
+          next_hop = "192.0.2.253"
+          distance = 20
+        }
+      }
+      static_routes_vrf = {
+        underlay = {
+          vrf = "TEST-ULAY"
+          routes = [
+            { prefix = "203.0.113.0", mask = "255.255.255.0", next_hop = "10.2.1.254" },
+            { prefix = "0.0.0.0", mask = "0.0.0.0", next_hop = "10.2.3.254" }
+          ]
+        }
+      }
       interfaces = {
         GigabitEthernet5 = {
           des  = "Router 2 extra link"

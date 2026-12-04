@@ -169,7 +169,7 @@ For deeper checks of the actual child-resource arguments in that mock plan, run:
 python3 scripts/test_versa_lab1.py
 ```
 
-The eight checks cover the required resource instances, device selection for every
+The nine checks cover the required resource instances, device selection for every
 resource, hostnames, interface names/descriptions/IPs/masks/VRFs/shutdown flags,
 VRF configuration, local-user name/privilege/encryption type, and the absence of
 legacy automatic-save resources. Synthetic routers deliberately have different

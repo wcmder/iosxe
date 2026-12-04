@@ -112,6 +112,24 @@ class MultiDevicePlanTests(unittest.TestCase):
             self.assertEqual(actual['privilege'], 15)
             self.assertEqual(actual['secret_encryption'], '9')
 
+    def test_optional_static_routes(self):
+        routes = {a: v for a, v in self.resources.items()
+                  if self.types[a] in ('iosxe_static_route', 'iosxe_static_routes_vrf')}
+        prefix = 'module.stack.module.static_routes["d2"].iosxe_static_route.static'
+        vrf_address = 'module.stack.module.static_routes_vrf["d2"].iosxe_static_routes_vrf.static["underlay"]'
+        self.assertEqual(set(routes), {f'{prefix}["default"]', f'{prefix}["remote"]', vrf_address})
+        default = routes[f'{prefix}["default"]']
+        self.assertEqual((default['prefix'], default['mask']), ('0.0.0.0', '0.0.0.0'))
+        self.assertEqual(default['next_hops'][0]['next_hop'], '192.0.2.254')
+        self.assertEqual(default['next_hops'][0]['distance'], 5)
+        remote = routes[f'{prefix}["remote"]']
+        self.assertEqual(remote['prefix'], '198.51.100.0')
+        self.assertEqual({h['next_hop'] for h in remote['next_hops']}, {'192.0.2.253'})
+        self.assertEqual(remote['next_hops'][0]['distance'], 20)
+        vrf = routes[vrf_address]
+        self.assertEqual(vrf['vrf'], 'TEST-ULAY')
+        self.assertEqual({r['prefix'] for r in vrf['routes']}, {'203.0.113.0', '0.0.0.0'})
+
     def test_no_automatic_save_resource(self):
         self.assertNotIn('iosxe_save_config', self.types.values())
         self.assertNotIn('iosxe_commit', self.types.values())

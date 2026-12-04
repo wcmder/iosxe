@@ -55,3 +55,48 @@ module "eth" {
 }
 
 
+
+# A null or omitted route map produces no route resources for that device.
+module "static_routes" {
+  source   = "../../modules/features/routing/static_rt"
+  for_each = var.context.device
+  device   = each.key
+  static = each.value.static_routes == null ? null : {
+    for name, route in each.value.static_routes : name => {
+      prefix = route.prefix
+      mask   = route.mask
+      next_hops = [{
+        next_hop  = route.next_hop
+        global    = route.global
+        distance  = route.distance
+        name      = route.name
+        permanent = route.permanent
+        tag       = route.tag
+      }]
+    }
+  }
+}
+
+module "static_routes_vrf" {
+  source   = "../../modules/features/routing/static_rt_vrf"
+  for_each = var.context.device
+  device   = each.key
+  vrf = each.value.static_routes_vrf == null ? null : {
+    for name, group in each.value.static_routes_vrf : name => {
+      vrf = group.vrf
+      routes = [for route in group.routes : {
+        prefix = route.prefix
+        mask   = route.mask
+        next_hops = [{
+          next_hop  = route.next_hop
+          global    = route.global
+          distance  = route.distance
+          name      = route.name
+          permanent = route.permanent
+          tag       = route.tag
+        }]
+      }]
+    }
+  }
+  depends_on = [module.vrf]
+}

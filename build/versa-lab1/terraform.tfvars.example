@@ -5,8 +5,10 @@ global = {
 
 devices = {
   "d1" = {
-    host     = "172.16.1.115"
-    hostname = "cisco-internet"
+    host              = "172.16.1.115"
+    hostname          = "cisco-internet"
+    static_routes     = null
+    static_routes_vrf = null
     interfaces = {
       GigabitEthernet1 = {
         des  = "SITE A"

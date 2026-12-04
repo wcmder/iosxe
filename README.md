@@ -144,3 +144,46 @@ Each entry supplies `des`, `ip`, and `mask`, with optional `vrf` (the stack defa
 it to the underlay VRF). Existing interface names retain their resource addresses.
 Removing a previously managed entry plans destruction of its Terraform resource;
 review the resulting router configuration changes before applying.
+
+### Optional static routes
+
+Each device can omit `static_routes` and `static_routes_vrf`, set either to
+`null` or `{}`, or supply multiple entries. Add these settings inside a device
+in `terraform.tfvars`:
+
+```hcl
+static_routes = {
+  default = {
+    prefix = "0.0.0.0"
+    mask = "0.0.0.0"
+    next_hop = "192.0.2.254"
+  }
+  remote = {
+    prefix = "198.51.100.0"
+    mask = "255.255.255.0"
+    next_hop = "192.0.2.253"
+    distance = 10
+  }
+}
+
+static_routes_vrf = {
+  underlay = {
+    vrf = "ULAY"
+    routes = [
+      {
+        prefix = "0.0.0.0"
+        mask = "0.0.0.0"
+        next_hop = "10.254.253.254"
+      }
+    ]
+  }
+}
+```
+
+Replace example next hops with reachable addresses for that router. Global
+routes use the default routing table; `static_routes_vrf` selects a VRF explicitly.
+The stack creates the underlay VRF; other referenced VRFs must already exist.
+Each route uses a single `next_hop` with optional `global`, `distance`, `name`,
+`permanent`, and `tag` attributes. Group all routes for one VRF in one map entry.
+Removing previously managed routes, including setting their map to null, plans
+removal of their managed router configuration.
