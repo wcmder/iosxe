@@ -11,12 +11,12 @@ terraform {
 
 resource "iosxe_username" "username" {
   device            = var.device
-  for_each          = var.usernames == null ? {} : var.usernames
+  for_each          = nonsensitive(var.usernames == null ? toset([]) : toset(keys(var.usernames)))
   name              = each.key
-  privilege         = each.value.privilege
-  description       = each.value.description
-  secret_encryption = each.value.secret_encryption
-  secret            = each.value.secret
-  #password_encryption = each.value.password_encryption
-  #password            = each.value.password
+  privilege         = var.usernames[each.key].privilege
+  description       = var.usernames[each.key].description
+  secret_encryption = var.usernames[each.key].secret_encryption
+  secret            = var.usernames[each.key].secret
+  #password_encryption = var.usernames[each.key].password_encryption
+  #password            = var.usernames[each.key].password
 }

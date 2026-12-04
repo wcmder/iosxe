@@ -120,8 +120,8 @@ provider's `devices` list. It defaults to null for existing single-host callers.
 The four input-builder modules do not take a device because they perform no writes.
 
 The lab reads its inventory directly from `module.org.info.device`.
-Each inventory entry in `modules/org2/info.tf` needs a `host`, `hostname`, and
-`g1`/`g2`/`g3` configuration. Its map key (currently `d1`) is the stable provider
+Each inventory entry in `build/versa-lab1/terraform.tfvars` needs a `host`, `hostname`, and
+an `interfaces` map keyed by interface name. Its map key (currently `d1`) is the stable provider
 device name and module instance key; the hostname may differ. Add another complete
 entry such as `d2` with its actual management address and interface addresses.
 
@@ -135,7 +135,8 @@ provider "iosxe" {
 }
 
 module "system" {
-  for_each = module.org.info.device
+  # Inside stacks/versa-lab1:
+  for_each = var.context.device
   source   = "../../modules/features/system/system"
   device   = each.key
   hostname = each.value.hostname
@@ -148,12 +149,11 @@ The on-demand save action selects each device and runs only when explicitly
 invoked; normal applies do not save startup configuration. All routers in one provider use the same credentials; use separate
 provider configurations for routers requiring different credentials.
 
-`build/versa-lab1/moved.tf` maps the previous singleton modules to their `d1` instances.
-A `removed` block releases the old save resource from state with `destroy = false`;
-the replacement action does not have resource state. Keep `d1` bound to the original physical router. These
-blocks preserve Terraform addresses; inspect the plan for provider-level device
-identity changes or replacement requirements before applying. They do not perform
-the separate cross-type 0.5.x migrations described above.
+`build/versa-lab1/stack-moves.tf` maps the existing per-device feature modules
+into `module.stack`. Keep inventory keys bound to the same physical routers and
+inspect the plan before applying. Older singleton addresses and legacy save
+resources require a separate migration; these blocks cover the current per-device
+layout only. The root save action keeps its existing invocation address.
 
 A synthetic two-router plan can be checked without router connections:
 
@@ -161,14 +161,15 @@ A synthetic two-router plan can be checked without router connections:
 terraform -chdir=build/versa-lab1 test
 ```
 
-The Terraform test uses a mock provider and overrides only the inventory module.
+The Terraform test uses a mock provider and synthetic input variables, exercising
+the real organization settings and stack, including stack-owned default interface VRFs.
 For deeper checks of the actual child-resource arguments in that mock plan, run:
 
 ```sh
 python3 scripts/test_versa_lab1.py
 ```
 
-The seven checks cover the required resource instances, device selection for every
+The eight checks cover the required resource instances, device selection for every
 resource, hostnames, interface names/descriptions/IPs/masks/VRFs/shutdown flags,
 VRF configuration, local-user name/privilege/encryption type, and the absence of
 legacy automatic-save resources. Synthetic routers deliberately have different

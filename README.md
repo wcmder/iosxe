@@ -38,7 +38,7 @@ provider "iosxe" {
 ```
 
 The current `versa-lab1` root instead builds the provider `devices` list from
-`modules/org2/info.tf`. Each entry has a management `host` and its own interface
+`build/versa-lab1/terraform.tfvars`. Each entry has a management `host` and its own interface
 settings. See [multiple-device setup](modules/features/README.md#multiple-devices)
 for adding routers and the state-address migration.
 
@@ -66,7 +66,10 @@ Run from the lab directory:
 
 ```sh
 cd build/versa-lab1
-terraform init --upgrade
+cp terraform.tfvars.example terraform.tfvars  # First setup only; edit lab values.
+export TF_VAR_iosxe_username="admin"
+export TF_VAR_iosxe_password="your-router-password"
+terraform init
 terraform validate
 terraform plan
 ```
@@ -110,3 +113,34 @@ terraform apply -invoke='action.iosxe_save_config.wr_mem["d1"]'
 Replace `d1` with the inventory key of the router to save. This invocation runs
 only the save action, so apply desired configuration changes first. Skip the
 invocation to leave startup configuration unchanged.
+
+## Deployment layout
+
+`build/versa-lab1` is the Terraform root and owns provider configuration, state,
+and lab input values. Its ignored `terraform.tfvars` holds inventory, VRF names,
+and user configuration; copy the checked-in example for a new checkout and
+replace the example user secret hash. Supply provider credentials through
+`TF_VAR_iosxe_username` and `TF_VAR_iosxe_password`.
+
+`modules/context/org2` supplies static settings such as management and interface IP
+addresses from typed inputs, without deriving configuration or applying defaults.
+`stacks/versa-lab1` composes the feature modules and defaults omitted
+interface VRFs to the organization's underlay VRF.
+The optional save action stays in the root, preserving its invocation address.
+The older sample roots use `modules/context/org` with their original context.
+
+Existing per-device resources are mapped into `module.stack` by
+`build/versa-lab1/stack-moves.tf`. Keep the existing state and device keys, run
+`terraform init`, and inspect `terraform plan` before applying. The refactor
+should only move addresses; stop if the plan proposes unexpected changes.
+These moves cover the current per-device layout, not older singleton layouts.
+
+Organization contexts live under `modules/context/<name>`. The original sample
+context is `org`; `versa-lab1` uses `org2`. Add future contexts alongside them.
+
+Each device has an `interfaces` map keyed by names such as `GigabitEthernet1`.
+Only listed interfaces are managed, so routers can have different interface counts.
+Each entry supplies `des`, `ip`, and `mask`, with optional `vrf` (the stack defaults
+it to the underlay VRF). Existing interface names retain their resource addresses.
+Removing a previously managed entry plans destruction of its Terraform resource;
+review the resulting router configuration changes before applying.

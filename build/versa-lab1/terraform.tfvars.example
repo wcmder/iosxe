@@ -1,0 +1,36 @@
+global = {
+  vrf_ulay = "ULAY"
+  vrf_prod = "PROD"
+}
+
+devices = {
+  "d1" = {
+    host     = "172.16.1.115"
+    hostname = "cisco-internet"
+    interfaces = {
+      GigabitEthernet1 = {
+        des  = "SITE A"
+        ip   = "10.254.253.1"
+        mask = "255.255.255.0"
+      }
+      GigabitEthernet2 = {
+        des  = "SITE B"
+        ip   = "10.254.254.1"
+        mask = "255.255.255.0"
+      }
+      GigabitEthernet3 = {
+        des  = "SITE C"
+        ip   = "10.254.255.1"
+        mask = "255.255.255.0"
+      }
+    }
+  }
+}
+
+usernames = {
+  wder : {
+    secret            = "REPLACE_WITH_ROUTER_SECRET_HASH"
+    privilege         = 15
+    secret_encryption = "9"
+  }
+}

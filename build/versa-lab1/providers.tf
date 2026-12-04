@@ -1,8 +1,8 @@
 # provider blocks
 
 provider "iosxe" {
-  username = "admin"
-  password = "SDlab!2345@eve"
+  username = var.iosxe_username
+  password = var.iosxe_password
   devices  = [for name, router in module.org.info.device : { name = name, host = router.host }]
 }
 

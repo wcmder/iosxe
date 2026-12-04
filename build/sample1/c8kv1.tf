@@ -1,7 +1,7 @@
 # troubleshooting command - monitor log profile restconf internal
 
 module "org" {
-  source = "../../modules/org/"
+  source = "../../modules/context/org/"
 }
 
 module "user" {

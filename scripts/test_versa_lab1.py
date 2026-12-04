@@ -45,9 +45,9 @@ class MultiDevicePlanTests(unittest.TestCase):
                 ('system', 'iosxe_system.system'), ('user', 'iosxe_username.username["wder"]'),
                 ('vrf', 'iosxe_vrf.vrf["1"]'),
             ):
-                expected.add(f'module.{module}["{device}"].{resource}')
+                expected.add(f'module.stack.module.{module}["{device}"].{resource}')
             expected.update(
-                f'module.eth["{device}"].iosxe_interface_ethernet.eth["GigabitEthernet{port}"]'
+                f'module.stack.module.eth["{device}"].iosxe_interface_ethernet.eth["GigabitEthernet{port}"]'
                 for port in (1, 2, 3)
             )
         self.assertTrue(expected.issubset(self.resources), "Required router resources are missing.")
@@ -60,13 +60,13 @@ class MultiDevicePlanTests(unittest.TestCase):
 
     def test_hostnames(self):
         for number in (1, 2):
-            address = f'module.system["d{number}"].iosxe_system.system'
+            address = f'module.stack.module.system["d{number}"].iosxe_system.system'
             self.assertEqual(self.resources[address]['hostname'], f'test-router-{number}')
 
     def test_interface_configuration(self):
         for router in (1, 2):
             for port in (1, 2, 3):
-                address = f'module.eth["d{router}"].iosxe_interface_ethernet.eth["GigabitEthernet{port}"]'
+                address = f'module.stack.module.eth["d{router}"].iosxe_interface_ethernet.eth["GigabitEthernet{port}"]'
                 with self.subTest(resource=address):
                     actual = self.resources[address]
                     self.assertEqual(actual['type'], 'GigabitEthernet')
@@ -79,9 +79,27 @@ class MultiDevicePlanTests(unittest.TestCase):
                     description = f'Test interface {port}' if router == 1 else f'Router 2 link {"ABC"[port - 1]}'
                     self.assertEqual(actual['description'], description)
 
+    def test_interface_inventory_differs_per_router(self):
+        for device, ports in (('d1', (1, 2, 3)), ('d2', (1, 2, 3, 5))):
+            prefix = f'module.stack.module.eth["{device}"].iosxe_interface_ethernet.eth['
+            actual = {address for address in self.resources if address.startswith(prefix)}
+            expected = {f'{prefix}"GigabitEthernet{port}"]' for port in ports}
+            self.assertEqual(actual, expected)
+        extra = self.resources[
+            'module.stack.module.eth["d2"].iosxe_interface_ethernet.eth["GigabitEthernet5"]'
+        ]
+        self.assertEqual(extra['device'], 'd2')
+        self.assertEqual(extra['type'], 'GigabitEthernet')
+        self.assertEqual(extra['name'], '5')
+        self.assertEqual(extra['ipv4_address'], '10.2.5.1')
+        self.assertEqual(extra['ipv4_address_mask'], '255.255.255.0')
+        self.assertEqual(extra['description'], 'Router 2 extra link')
+        self.assertEqual(extra['vrf_forwarding'], 'PROD')
+        self.assertIs(extra['shutdown'], False)
+
     def test_vrf_configuration(self):
         for device in ('d1', 'd2'):
-            actual = self.resources[f'module.vrf["{device}"].iosxe_vrf.vrf["1"]']
+            actual = self.resources[f'module.stack.module.vrf["{device}"].iosxe_vrf.vrf["1"]']
             self.assertEqual(actual['name'], 'TEST-ULAY')
             self.assertEqual(actual['rd'], '1:1')
             self.assertIs(actual['address_family_ipv4'], True)
@@ -89,7 +107,7 @@ class MultiDevicePlanTests(unittest.TestCase):
 
     def test_username_configuration(self):
         for device in ('d1', 'd2'):
-            actual = self.resources[f'module.user["{device}"].iosxe_username.username["wder"]']
+            actual = self.resources[f'module.stack.module.user["{device}"].iosxe_username.username["wder"]']
             self.assertEqual(actual['name'], 'wder')
             self.assertEqual(actual['privilege'], 15)
             self.assertEqual(actual['secret_encryption'], '9')
