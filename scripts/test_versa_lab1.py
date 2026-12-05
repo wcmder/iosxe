@@ -28,12 +28,17 @@ class MultiDevicePlanTests(unittest.TestCase):
         if result.returncode:
             raise RuntimeError('Terraform mock test failed; run terraform test in build/versa-lab1 for diagnostics.')
         plans = [event['test_plan'] for event in events if event.get('type') == 'test_plan']
-        if len(plans) != 1:
-            raise RuntimeError('Expected exactly one mock plan.')
+        if len(plans) != 2:
+            raise RuntimeError('Expected default-save and opt-out mock plans.')
+        cls.save_triggers = [
+            {r['address'] for r in plan['resource_changes']
+             if r['type'] == 'terraform_data' and r['change'].get('after') is not None}
+            for plan in plans
+        ]
         cls.resources = {
             resource['address']: resource['change']['after']
             for resource in plans[0]['resource_changes']
-            if resource.get('mode') == 'managed' and resource['change'].get('after') is not None
+            if resource.get('mode') == 'managed' and resource['type'].startswith('iosxe_') and resource['change'].get('after') is not None
         }
         cls.types = {resource['address']: resource['type'] for resource in plans[0]['resource_changes']}
 
@@ -130,7 +135,13 @@ class MultiDevicePlanTests(unittest.TestCase):
         self.assertEqual(vrf['vrf'], 'TEST-ULAY')
         self.assertEqual({r['prefix'] for r in vrf['routes']}, {'203.0.113.0', '0.0.0.0'})
 
-    def test_no_automatic_save_resource(self):
+    def test_automatic_save_and_opt_out(self):
+        self.assertEqual(self.save_triggers[0], {
+            'terraform_data.save_config["d1"]', 'terraform_data.save_config["d2"]',
+        })
+        self.assertEqual(self.save_triggers[1], set())
+
+    def test_no_legacy_save_resource(self):
         self.assertNotIn('iosxe_save_config', self.types.values())
         self.assertNotIn('iosxe_commit', self.types.values())
 

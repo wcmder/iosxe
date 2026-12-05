@@ -3,7 +3,7 @@
 provider "iosxe" {
   username = var.iosxe_username
   password = var.iosxe_password
-  devices  = [for name, router in module.org.info.device : { name = name, host = router.host }]
+  devices  = [for name, router in var.devices : { name = name, host = router.host }]
 }
 
 

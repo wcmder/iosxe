@@ -1,10 +1,10 @@
 variable "global" {
-  description = "Global settings passed through to the selected organization context."
+  description = "Global settings supplied directly to the deployment stack."
   type        = any
 }
 
 variable "devices" {
-  description = "Device inventory passed through to the selected organization context."
+  description = "Device inventory supplied directly to the deployment stack."
   type        = any
 }
 
@@ -31,3 +31,10 @@ variable "iosxe_password" {
   sensitive = true
 }
 
+
+variable "save_config" {
+  description = "Save running configuration to startup configuration after every normal apply."
+  type        = bool
+  default     = true
+  nullable    = false
+}

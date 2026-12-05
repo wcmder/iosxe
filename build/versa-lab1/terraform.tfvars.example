@@ -1,3 +1,6 @@
+# Save running configuration after applying; set false to skip.
+save_config = true
+
 global = {
   vrf_ulay = "ULAY"
   vrf_prod = "PROD"

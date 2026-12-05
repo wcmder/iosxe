@@ -119,7 +119,7 @@ Every resource-owning feature module now accepts `device`, the name from the
 provider's `devices` list. It defaults to null for existing single-host callers.
 The four input-builder modules do not take a device because they perform no writes.
 
-The lab reads its inventory directly from `module.org.info.device`.
+The lab reads its inventory directly from `var.devices`, supplied by tfvars.
 Each inventory entry in `build/versa-lab1/terraform.tfvars` needs a `host`, `hostname`, and
 an `interfaces` map keyed by interface name. Its map key (currently `d1`) is the stable provider
 device name and module instance key; the hostname may differ. Add another complete
@@ -127,7 +127,7 @@ entry such as `d2` with its actual management address and interface addresses.
 
 ```hcl
 provider "iosxe" {
-  devices = [for name, router in module.org.info.device : {
+  devices = [for name, router in var.devices : {
     name = name
     host = router.host
   }]
@@ -145,15 +145,16 @@ module "system" {
 
 Interface, user, CDP, service, and VRF modules follow the same pattern. The lab
 currently applies the same local-user and VRF settings to every inventory device.
-The on-demand save action selects each device and runs only when explicitly
-invoked; normal applies do not save startup configuration. All routers in one provider use the same credentials; use separate
+The root automatically saves each device after the stack finishes, unless
+`save_config = false`. The save action can also be invoked manually. All routers in one provider use the same credentials; use separate
 provider configurations for routers requiring different credentials.
 
 `build/versa-lab1/stack-moves.tf` maps the existing per-device feature modules
 into `module.stack`. Keep inventory keys bound to the same physical routers and
 inspect the plan before applying. Older singleton addresses and legacy save
 resources require a separate migration; these blocks cover the current per-device
-layout only. The root save action keeps its existing invocation address.
+layout only. The root save action keeps its existing invocation address and runs automatically
+after normal applies unless `save_config = false`.
 
 A synthetic two-router plan can be checked without router connections:
 
@@ -162,14 +163,14 @@ terraform -chdir=build/versa-lab1 test
 ```
 
 The Terraform test uses a mock provider and synthetic input variables, exercising
-the real organization settings and stack, including stack-owned default interface VRFs.
+the stack directly from tfvars-shaped inputs, including stack-owned default interface VRFs.
 For deeper checks of the actual child-resource arguments in that mock plan, run:
 
 ```sh
 python3 scripts/test_versa_lab1.py
 ```
 
-The nine checks cover the required resource instances, device selection for every
+The ten checks cover the required resource instances, device selection for every
 resource, hostnames, interface names/descriptions/IPs/masks/VRFs/shutdown flags,
 VRF configuration, local-user name/privilege/encryption type, and the absence of
 legacy automatic-save resources. Synthetic routers deliberately have different

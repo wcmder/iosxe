@@ -90,11 +90,26 @@ run "plans_two_routers" {
   command = plan
 
   assert {
+    condition     = toset(keys(terraform_data.save_config)) == toset(["d1", "d2"])
+    error_message = "Automatic saving must be enabled for both routers by default."
+  }
+  assert {
     condition     = toset(module.stack.device_names) == toset(["d1", "d2"])
     error_message = "The stack must receive both routers."
   }
   assert {
-    condition     = toset(keys(module.org.info.device)) == toset(["d1", "d2"])
-    error_message = "The organization context must retain both routers."
+    condition     = length(keys(module.org.info)) == 0
+    error_message = "Organization info must remain empty; deployment settings come from tfvars."
+  }
+}
+
+run "plans_without_saving" {
+  command = plan
+  variables {
+    save_config = false
+  }
+  assert {
+    condition     = length(terraform_data.save_config) == 0
+    error_message = "Disabling save_config must remove all automatic save triggers."
   }
 }

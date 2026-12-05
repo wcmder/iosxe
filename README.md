@@ -101,18 +101,37 @@ If you want to learn more about creating good readme files then refer the follow
 - [Visual Studio Code](https://github.com/Microsoft/vscode)
 - [Chakra Core](https://github.com/Microsoft/ChakraCore)
 
-## Optional configuration save
+## Configuration save
 
-Normal lab applies update running configuration. Save to startup configuration
-only when ready by explicitly invoking the action from `build/versa-lab1`:
+By default, every normal `terraform apply` saves running configuration to startup
+configuration on all inventory routers after the complete stack finishes.
+`terraform_data.save_config` triggers the save action on each apply, so plans
+always show a save-trigger replacement even if router settings are unchanged.
+This also saves configuration restored by drift correction after a reboot.
+The trigger's replacement does not delete router configuration.
+
+To skip saving, add this to your ignored `terraform.tfvars`:
+
+```hcl
+save_config = false
+```
+
+Or disable it for one apply:
+
+```sh
+terraform apply -var='save_config=false'
+```
+
+Manual saving remains available, including when automatic saving is disabled:
 
 ```sh
 terraform apply -invoke='action.iosxe_save_config.wr_mem["d1"]'
 ```
 
-Replace `d1` with the inventory key of the router to save. This invocation runs
-only the save action, so apply desired configuration changes first. Skip the
-invocation to leave startup configuration unchanged.
+Replace `d1` with the router inventory key. Manual invocation only saves current
+running configuration; apply desired changes first. Saving persists all running
+configuration, including changes made outside Terraform. Apply failures can leave
+partial running configuration; automatic saves wait for successful stack completion.
 
 ## Deployment layout
 
@@ -122,11 +141,12 @@ and user configuration; copy the checked-in example for a new checkout and
 replace the example user secret hash. Supply provider credentials through
 `TF_VAR_iosxe_username` and `TF_VAR_iosxe_password`.
 
-`modules/context/org2` supplies static settings such as management and interface IP
-addresses from typed inputs, without deriving configuration or applying defaults.
+Lab inventory, addresses, and settings flow directly from tfvars to the provider
+and stack. `modules/context/org2/info.tf` is currently empty and reserved for
+shared static information only when needed.
 `stacks/versa-lab1` composes the feature modules and defaults omitted
 interface VRFs to the organization's underlay VRF.
-The optional save action stays in the root, preserving its invocation address.
+The save action and automatic save triggers stay in the root.
 The older sample roots use `modules/context/org` with their original context.
 
 Existing per-device resources are mapped into `module.stack` by
@@ -136,7 +156,7 @@ should only move addresses; stop if the plan proposes unexpected changes.
 These moves cover the current per-device layout, not older singleton layouts.
 
 Organization contexts live under `modules/context/<name>`. The original sample
-context is `org`; `versa-lab1` uses `org2`. Add future contexts alongside them.
+context is `org`; `versa-lab1` reserves `org2` for optional shared static information. Add future contexts alongside them.
 
 Each device has an `interfaces` map keyed by names such as `GigabitEthernet1`.
 Only listed interfaces are managed, so routers can have different interface counts.
