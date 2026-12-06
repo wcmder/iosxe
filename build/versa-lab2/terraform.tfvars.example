@@ -1,0 +1,162 @@
+# Complete input example for build/versa-lab1 and stacks/versa-lab1.
+# Copy to terraform.tfvars for initial setup and replace the example values.
+# Management addresses must already be reachable over NETCONF (TCP 830).
+
+# Provider login: used to connect, separate from the local accounts below.
+iosxe_username = "admin"
+# Prefer exporting TF_VAR_iosxe_password in your shell.
+# Uncomment only if you want to store it in your ignored terraform.tfvars:
+# iosxe_password = "REPLACE_WITH_ROUTER_LOGIN_PASSWORD"
+
+# Save all running configuration after every normal apply.
+# Set false to skip saving; manual save invocation remains available.
+save_config = true
+
+# VRF resource: the stack creates ULAY with RD 1:1 and IPv4/IPv6 families.
+# vrf_prod is currently required by the input schema but is not created/used.
+global = {
+  vrf_ulay = "ULAY"
+  vrf_prod = "PROD"
+}
+
+# Local-user resources: these accounts are configured on EVERY inventory router.
+# Supply valid Cisco type-9 hashes, not plaintext passwords, for secret.
+# Use {} to manage no local users; removing managed entries plans their deletion.
+usernames = {
+  automation = {
+    privilege         = 15
+    description       = "Terraform automation account"
+    secret_encryption = "9"
+    secret            = "REPLACE_WITH_VALID_CISCO_TYPE9_SECRET_HASH"
+  }
+  operator = {
+    privilege         = 5
+    description       = "Lab operator account"
+    secret_encryption = "9"
+    secret            = "REPLACE_WITH_ANOTHER_VALID_CISCO_TYPE9_SECRET_HASH"
+  }
+}
+
+# Every device also receives these resources with stack/module defaults:
+# - system: hostname below, IP routing enabled, domain lookup disabled, and
+#   the system feature module's remaining defaults.
+# - cdp: enabled, timer 5 seconds, holdtime 15 seconds.
+# - service: password encryption, sequence numbers, and datetime timestamps.
+# CDP/service settings are not currently exposed as tfvars inputs.
+# Inventory keys (d1/d2) must stay stable to preserve resource addresses.
+devices = {
+  d1 = {
+    host     = "192.0.2.11"
+    hostname = "versa-lab1-router-1"
+
+    # Ethernet resources: only listed interfaces are managed.
+    # shutdown=false is supplied by the stack.
+    # Omitting vrf defaults it to global.vrf_ulay.
+    interfaces = {
+      GigabitEthernet1 = {
+        des  = "SITE A - /28 subnet"
+        ip   = "10.10.1.1"
+        mask = "255.255.255.240"
+      }
+      GigabitEthernet2 = {
+        des  = "SITE B"
+        ip   = "10.10.2.1"
+        mask = "255.255.255.0"
+      }
+      GigabitEthernet3 = {
+        des  = "SITE C"
+        ip   = "10.10.3.1"
+        mask = "255.255.255.0"
+        vrf  = "ULAY" # Explicit override; referenced VRF must exist.
+      }
+    }
+
+    # Global-table static-route resources: one next_hop per entry.
+    # Next hops must be reachable in the global routing table, for example
+    # through an existing management interface not managed by this stack.
+    # Use distinct destination prefix/mask pairs for separate resource entries.
+    static_routes = {
+      default = {
+        prefix    = "0.0.0.0"
+        mask      = "0.0.0.0"
+        next_hop  = "192.0.2.254"
+        distance  = 1
+        name      = "GLOBAL-DEFAULT"
+        permanent = false
+        tag       = 100
+      }
+      remote = {
+        prefix    = "198.51.100.0"
+        mask      = "255.255.255.0"
+        next_hop  = "192.0.2.253"
+        distance  = 10
+        name      = "GLOBAL-REMOTE"
+        permanent = false
+        tag       = 101
+      }
+    }
+
+    # VRF static-route resources: group all routes for a VRF in ONE map entry.
+    # Multiple routes per VRF are supported. ULAY is created by the stack.
+    static_routes_vrf = {
+      underlay = {
+        vrf = "ULAY"
+        routes = [
+          {
+            prefix    = "0.0.0.0"
+            mask      = "0.0.0.0"
+            next_hop  = "10.10.1.2"
+            global    = false # Resolve this next hop in ULAY.
+            distance  = 1
+            name      = "ULAY-DEFAULT"
+            permanent = false
+            tag       = 200
+          },
+          {
+            prefix    = "203.0.113.0"
+            mask      = "255.255.255.0"
+            next_hop  = "10.10.2.2"
+            distance  = 10
+            name      = "ULAY-REMOTE"
+            permanent = false
+            tag       = 201
+          }
+        ]
+      }
+    }
+  }
+
+  d2 = {
+    host     = "192.0.2.12"
+    hostname = "versa-lab1-router-2"
+
+    # A second router can have a different interface count and numbering.
+    interfaces = {
+      GigabitEthernet1 = {
+        des  = "SITE D"
+        ip   = "10.20.1.1"
+        mask = "255.255.255.240"
+      }
+      GigabitEthernet2 = {
+        des  = "SITE E"
+        ip   = "10.20.2.1"
+        mask = "255.255.255.0"
+      }
+      GigabitEthernet3 = {
+        des  = "SITE F"
+        ip   = "10.20.3.1"
+        mask = "255.255.255.0"
+      }
+      GigabitEthernet5 = {
+        des  = "Extra link only on router 2"
+        ip   = "10.20.5.1"
+        mask = "255.255.255.0"
+      }
+    }
+
+    # Omitted fields, null, and {} all mean no desired static-route resources.
+    # Changing existing managed routes to null/{} plans their removal.
+    static_routes     = null
+    static_routes_vrf = {}
+  }
+}
