@@ -35,7 +35,32 @@ module "vrf" {
       addr_family_ipv4 = true
       addr_family_ipv6 = true
     }
+    2 : {
+      name             = var.context.global.vrf_prod
+      rd               = "1:2"
+      addr_family_ipv4 = true
+      addr_family_ipv6 = true
+    }
   }
+}
+
+module "bdi" {
+  for_each = var.context.device
+  device   = each.key
+  source   = "../../modules/features/interface/bdi"
+  bdi = {
+    for name, interface in each.value.bdi : name => {
+      delete_mode                 = interface.delete_mode
+      ip_mtu                      = interface.ip_mtu
+      encapsulation_dot1q_vlan_id = interface.encapsulation_dot1q_vlan_id
+      ipv4_addr                   = interface.ip
+      ipv4_addr_mask              = interface.mask
+      vrf_forwarding              = coalesce(interface.vrf, var.context.global.vrf_ulay)
+      zone_member_security        = interface.zone_member_security
+    }
+  }
+
+  depends_on = [module.vrf]
 }
 
 module "eth" {
@@ -44,11 +69,13 @@ module "eth" {
   source   = "../../modules/features/interface/eth"
   eth = {
     for name, interface in each.value.interfaces : name => {
-      shutdown       = false
-      description    = interface.des
-      vrf_forwarding = coalesce(interface.vrf, var.context.global.vrf_ulay)
-      ipv4_addr      = interface.ip
-      ipv4_addr_mask = interface.mask
+      shutdown                    = false
+      description                 = interface.des
+      vrf_forwarding              = interface.service_instances == null ? coalesce(interface.vrf, var.context.global.vrf_ulay) : interface.vrf
+      ipv4_addr                   = interface.ip
+      ipv4_addr_mask              = interface.mask
+      encapsulation_dot1q_vlan_id = interface.encapsulation_dot1q_vlan_id
+      service_instances           = interface.service_instances
     }
   }
   depends_on = [module.vrf]

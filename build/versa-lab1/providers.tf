@@ -1,4 +1,5 @@
 # provider blocks
+# troubleshooting command: monitor log profile netconf-yang internal
 
 provider "iosxe" {
   username = var.iosxe_username
@@ -13,7 +14,7 @@ terraform {
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">=1.2.0"
+      version = ">=1.3.0"
     }
   }
 }

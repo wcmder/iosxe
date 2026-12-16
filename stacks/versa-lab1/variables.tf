@@ -7,6 +7,16 @@ variable "context" {
     device = map(object({
       host     = string
       hostname = string
+      bdi = optional(map(object({
+        delete_mode                 = optional(string)
+        ip_mtu                      = optional(number)
+        encapsulation_dot1q_vlan_id = optional(number)
+        ip                          = optional(string)
+        mask                        = optional(string)
+        vrf                         = optional(string)
+        mac_address                 = optional(string)
+        zone_member_security        = optional(string)
+      })), {})
       static_routes = optional(map(object({
         prefix    = string
         mask      = string
@@ -31,10 +41,19 @@ variable "context" {
         }))
       })))
       interfaces = map(object({
-        vrf  = optional(string)
-        des  = string
-        ip   = string
-        mask = string
+        vrf                         = optional(string)
+        des                         = string
+        ip                          = optional(string)
+        mask                        = optional(string)
+        encapsulation_dot1q_vlan_id = optional(number)
+        service_instances = optional(list(object({
+          id                          = number
+          ethernet                    = optional(bool, true)
+          encapsulation_untagged      = optional(bool)
+          encapsulation_dot1q_vlan_id = optional(number)
+          rewrite_pop_tags            = optional(number)
+          bridge_domain_id            = optional(number)
+        })))
       }))
     }))
   })

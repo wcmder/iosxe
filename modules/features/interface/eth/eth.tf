@@ -4,7 +4,7 @@ terraform {
   required_providers {
     iosxe = {
       source  = "CiscoDevNet/iosxe"
-      version = ">= 1.2.0"
+      version = ">= 1.3.0"
     }
   }
 }
@@ -65,6 +65,13 @@ resource "iosxe_interface_ethernet" "eth" {
 
   service_policy_input  = each.value.service_policy_input
   service_policy_output = each.value.service_policy_output
+  service_instances = each.value.service_instances == null ? null : [
+    for instance in each.value.service_instances : {
+      id                     = instance.id
+      ethernet               = instance.ethernet
+      encapsulation_untagged = instance.encapsulation_untagged
+    }
+  ]
 }
 
 

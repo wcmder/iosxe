@@ -63,6 +63,14 @@ variable "eth" {
 
     service_policy_input  = optional(string)
     service_policy_output = optional(string)
+    service_instances = optional(list(object({
+      id                          = number
+      ethernet                    = optional(bool, true)
+      encapsulation_untagged      = optional(bool)
+      encapsulation_dot1q_vlan_id = optional(number)
+      rewrite_pop_tags            = optional(number)
+      bridge_domain_id            = optional(number)
+    })))
   }))
 }
 
