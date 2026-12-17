@@ -35,11 +35,3 @@ resource "iosxe_cli" "service_instances" {
     replace_triggered_by = [iosxe_interface_ethernet.eth]
   }
 }
-
-# Retire per-instance CLI records without removing router configuration.
-removed {
-  from = iosxe_cli.service_instance
-  lifecycle {
-    destroy = false
-  }
-}

@@ -23,8 +23,8 @@ module "eth" {
 `ethernet` defaults to true. Omitting `service_instances` leaves the field unset.
 Tagged service instances additionally accept `encapsulation_dot1q_vlan_id`,
 `rewrite_pop_tags` (1 or 2, symmetric), and `bridge_domain_id`. A single
-`iosxe_cli` resource per device configures these fields with `raw = true`. Commands run in
-service-instance context: encapsulation first, optional rewrite next, then
+`iosxe_cli` resource per device configures these fields with `raw = true`.
+Commands run in service-instance context: encapsulation first, optional rewrite next, then
 bridge-domain membership. Raw CLI bypasses YANG translation and has no automatic
 rollback.
 
@@ -45,5 +45,4 @@ the updated positive command. Verify the resulting running configuration after
 applying.
 
 All service instances are batched into one ordered CLI request per device to
-avoid separate requests interleaving service-instance contexts. The former
-per-instance CLI records are forgotten without deleting router configuration.
+keep service-instance context changes sequential.
