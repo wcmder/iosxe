@@ -1,8 +1,10 @@
 variable "context" {
   type = object({
     global = object({
-      vrf_ulay = string
-      vrf_prod = string
+      vrf = map(object({
+        name = string
+        rd   = optional(string)
+      }))
     })
     device = map(object({
       host     = string

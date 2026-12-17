@@ -2,8 +2,11 @@ mock_provider "iosxe" {}
 
 variables {
   global = {
-    "vrf_ulay" : "TEST-ULAY",
-    "vrf_prod" : "PROD"
+    vrf = {
+      ulay = { name = "TEST-ULAY", rd = "1:1" }
+      prod = { name = "PROD", rd = "1:2" }
+      vpls = { name = "VPLS", rd = "1:3" }
+    }
   }
   devices = {
     "d1" : {

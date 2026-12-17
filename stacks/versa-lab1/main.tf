@@ -29,15 +29,9 @@ module "vrf" {
   device   = each.key
   source   = "../../modules/features/routing/vrf"
   vrf = {
-    1 : {
-      name             = var.context.global.vrf_ulay
-      rd               = "1:1"
-      addr_family_ipv4 = true
-      addr_family_ipv6 = true
-    }
-    2 : {
-      name             = var.context.global.vrf_prod
-      rd               = "1:2"
+    for key, config in var.context.global.vrf : key => {
+      name             = config.name
+      rd               = config.rd
       addr_family_ipv4 = true
       addr_family_ipv6 = true
     }
@@ -55,7 +49,7 @@ module "bdi" {
       encapsulation_dot1q_vlan_id = interface.encapsulation_dot1q_vlan_id
       ipv4_addr                   = interface.ip
       ipv4_addr_mask              = interface.mask
-      vrf_forwarding              = coalesce(interface.vrf, var.context.global.vrf_ulay)
+      vrf_forwarding              = coalesce(interface.vrf, var.context.global.vrf.ulay.name)
       zone_member_security        = interface.zone_member_security
     }
   }
@@ -71,7 +65,7 @@ module "eth" {
     for name, interface in each.value.interfaces : name => {
       shutdown                    = false
       description                 = interface.des
-      vrf_forwarding              = interface.service_instances == null ? coalesce(interface.vrf, var.context.global.vrf_ulay) : interface.vrf
+      vrf_forwarding              = interface.service_instances == null ? coalesce(interface.vrf, var.context.global.vrf.ulay.name) : interface.vrf
       ipv4_addr                   = interface.ip
       ipv4_addr_mask              = interface.mask
       encapsulation_dot1q_vlan_id = interface.encapsulation_dot1q_vlan_id

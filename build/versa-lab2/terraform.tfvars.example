@@ -13,10 +13,18 @@ iosxe_username = "admin"
 save_config = true
 
 # VRF resource: the stack creates ULAY with RD 1:1 and IPv4/IPv6 families.
-# vrf_prod is currently required by the input schema but is not created/used.
+# Every global.vrf entry creates a VRF on each device.
 global = {
-  vrf_ulay = "ULAY"
-  vrf_prod = "PROD"
+  vrf = {
+    ulay = {
+      name = "ULAY"
+      rd   = "1:1"
+    }
+    prod = {
+      name = "PROD"
+      rd   = "1:2"
+    }
+  }
 }
 
 # Local-user resources: these accounts are configured on EVERY inventory router.
@@ -51,7 +59,7 @@ devices = {
 
     # Ethernet resources: only listed interfaces are managed.
     # shutdown=false is supplied by the stack.
-    # Omitting vrf defaults it to global.vrf_ulay.
+    # Omitting vrf defaults it to global.vrf.ulay.name.
     interfaces = {
       GigabitEthernet1 = {
         des  = "SITE A - /28 subnet"
