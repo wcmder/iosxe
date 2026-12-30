@@ -1,5 +1,13 @@
 # Introduction
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project.
+This project uses Terraform to manage Cisco IOS XE router configuration as code.
+It provides reusable modules for interfaces, routing, and system settings, along
+with a lab deployment that applies those modules across multiple routers.
+
+In `build/versa-lab1`, you declare the router inventory and per-device settings
+in `terraform.tfvars`. Use `terraform plan` to preview changes and
+`terraform apply` to configure hostnames, local users, interfaces, VRFs, and
+optional static routes over NETCONF. By default, a successful apply saves the
+running configuration to startup configuration on each router.
 
 # Getting Started
 TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
