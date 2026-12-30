@@ -143,28 +143,42 @@ partial running configuration; automatic saves wait for successful stack complet
 
 ## Deployment layout
 
-`build/versa-lab1` is the Terraform root and owns provider configuration, state,
-and lab input values. Its ignored `terraform.tfvars` holds inventory, VRF names,
-and user configuration; copy the checked-in example for a new checkout and
-replace the example user secret hash. Supply provider credentials through
-`TF_VAR_iosxe_username` and `TF_VAR_iosxe_password`.
+```text
+.
+├── build/
+│   ├── sample1/          # Legacy Terraform root
+│   ├── sample2/          # Legacy Terraform root
+│   ├── versa-lab1/       # Terraform root for lab 1
+│   └── versa-lab2/       # Terraform root for lab 2
+├── stacks/
+│   └── versa-lab1/       # Shared child module for both Versa labs
+├── modules/
+│   ├── context/          # Organization-specific configuration
+│   │   ├── org/          # Context used by the legacy samples
+│   │   └── org2/         # Reserved context for the Versa labs
+│   └── features/         # Reusable IOS XE feature modules
+└── scripts/              # Regression checks and module validation
+```
 
-Lab inventory, addresses, and settings flow directly from tfvars to the provider
-and stack. `modules/context/org2/info.tf` is currently empty and reserved for
-shared static information only when needed.
-`stacks/versa-lab1` composes the feature modules and defaults omitted
-interface VRFs to the organization's underlay VRF.
-The save action and automatic save triggers stay in the root.
-The older sample roots use `modules/context/org` with their original context.
+Both `build/versa-lab1` and `build/versa-lab2` call `stacks/versa-lab1` as
+`module.stack` from their respective `main.tf` files. Run `terraform init`,
+`terraform plan`, and `terraform apply` from the build directory for the lab
+you want to manage. Each root has its own Terraform state, configures the
+IOS XE provider with its router inventory, and controls when the running
+configuration is saved.
 
-Existing per-device resources are mapped into `module.stack` by
-`build/versa-lab1/stack-moves.tf`. Keep the existing state and device keys, run
-`terraform init`, and inspect `terraform plan` before applying. The refactor
-should only move addresses; stop if the plan proposes unexpected changes.
-These moves cover the current per-device layout, not older singleton layouts.
+The root passes its global settings, router inventory, and local user
+configuration to the stack. The stack uses those inputs to call individual
+modules under `modules/features/` for system settings, interfaces, VRFs, and
+routes. For example, to add an interface to one router, edit that router's
+entry in the lab's `terraform.tfvars`. The shared stack passes the interface
+settings to the corresponding feature module. A change to the shared stack
+can affect both labs when each root is planned and applied. The legacy
+sample roots call feature modules directly.
 
-Organization contexts live under `modules/context/<name>`. The original sample
-context is `org`; `versa-lab1` reserves `org2` for optional shared static information. Add future contexts alongside them.
+For a new lab checkout, copy the root's `terraform.tfvars.example` to
+`terraform.tfvars` and replace the example user secret hash. Supply provider
+credentials through `TF_VAR_iosxe_username` and `TF_VAR_iosxe_password`.
 
 Each device has an `interfaces` map keyed by names such as `GigabitEthernet1`.
 Only listed interfaces are managed, so routers can have different interface counts.
